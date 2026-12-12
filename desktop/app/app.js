@@ -36,7 +36,6 @@ const exerciseGuide=Object.freeze({
 function updateGuide(){const g=exerciseGuide[$('tech').value];if(!g)return;$('guideTitle').textContent=g[0];$('guideDescription').textContent=g[1];$('guideSteps').replaceChildren(...g.slice(2).map(step=>{const li=document.createElement('li');li.textContent=step;return li}));$('guideMode').textContent=$('mode').value==='motion'?'Grabá un ciclo completo de referencia; después repetilo.':'Grabá una postura estable de referencia; después compará la misma fase.';}
 $('tech').addEventListener('change',updateGuide);$('mode').addEventListener('change',updateGuide);updateGuide();
 
-
 // Original schematic teaching illustrations, not measured or validated pose references.
 const guideFrames=Object.freeze({
  guardia:[['Preparar',[[48,73],[59,68],[112,73],[101,68],[60,135],[100,135]]],['Mantener',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]],['Relajar',[[48,73],[59,68],[112,73],[101,68],[60,135],[100,135]]]],
