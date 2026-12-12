@@ -35,3 +35,33 @@ const exerciseGuide=Object.freeze({
 });
 function updateGuide(){const g=exerciseGuide[$('tech').value];if(!g)return;$('guideTitle').textContent=g[0];$('guideDescription').textContent=g[1];$('guideSteps').replaceChildren(...g.slice(2).map(step=>{const li=document.createElement('li');li.textContent=step;return li}));$('guideMode').textContent=$('mode').value==='motion'?'Grabá un ciclo completo de referencia; después repetilo.':'Grabá una postura estable de referencia; después compará la misma fase.';}
 $('tech').addEventListener('change',updateGuide);$('mode').addEventListener('change',updateGuide);updateGuide();
+
+
+// Original schematic teaching illustrations, not measured or validated pose references.
+const guideFrames=Object.freeze({
+ guardia:[['Preparar',[[48,73],[59,68],[112,73],[101,68],[60,135],[100,135]]],['Mantener',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]],['Relajar',[[48,73],[59,68],[112,73],[101,68],[60,135],[100,135]]]],
+ jab:[['Inicio',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]],['Gesto',[[42,58],[24,53],[112,73],[101,54],[60,135],[100,135]]],['Retorno',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]]],
+ cross:[['Inicio',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]],['Gesto',[[48,73],[59,54],[118,58],[136,53],[60,135],[100,135]]],['Retorno',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]]],
+ patada:[['Inicio',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]],['Elevar con control',[[48,73],[59,54],[112,73],[101,54],[49,105],[100,135]]],['Apoyar',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]]],
+ bloqueo:[['Inicio',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]],['Gesto',[[46,50],[47,30],[112,73],[101,54],[60,135],[100,135]]],['Retorno',[[48,73],[59,54],[112,73],[101,54],[60,135],[100,135]]]],
+ postura:[['Elegir referencia',[[48,73],[59,68],[112,73],[101,68],[60,135],[100,135]]],['Mantener visible',[[44,76],[42,93],[116,76],[118,93],[60,135],[100,135]]],['Finalizar',[[48,73],[59,68],[112,73],[101,68],[60,135],[100,135]]]]
+});
+let guidePhase=0;
+function drawGuide(){
+ const frames=guideFrames[$('tech').value];if(!frames)return;
+ const [label,p]=frames[guidePhase];const [le,lw,re,rw,lk,rk]=p;
+ const ankleL=lk[1]<130?[lk[0]+5,lk[1]+25]:[54,166],ankleR=[106,166];
+ const points={ls:[63,52],rs:[97,52],lh:[69,107],rh:[91,107],le,lw,re,rw,lk,rk,la:ankleL,ra:ankleR};
+ const svg=$('guideFigure'),ns='http://www.w3.org/2000/svg';
+ const make=(tag,attrs)=>{const el=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(attrs))el.setAttribute(k,String(v));return el};
+ const lines=[['ls','rs'],['ls','lh'],['rs','rh'],['lh','rh'],['ls','le'],['le','lw'],['rs','re'],['re','rw'],['lh','lk'],['lk','la'],['rh','rk'],['rk','ra']];
+ svg.replaceChildren(make('line',{x1:24,y1:170,x2:136,y2:170,class:'guideFloor'}),make('circle',{cx:80,cy:32,r:14,class:'guideHead'}));
+ for(const [a,b] of lines){const [x1,y1]=points[a],[x2,y2]=points[b];svg.append(make('line',{x1,y1,x2,y2,class:'guideLimb'}))}
+ for(const [cx,cy] of Object.values(points))svg.append(make('circle',{cx,cy,r:3,class:'guideJoint'}));
+ $('guidePhase').textContent=(guidePhase+1)+'/3 · '+label;
+ svg.setAttribute('aria-label','Esquema orientativo: '+exerciseGuide[$('tech').value][0]+' — '+label);
+ $('guidePrev').disabled=guidePhase===0;$('guideNext').disabled=guidePhase===frames.length-1;
+}
+$('guidePrev').onclick=()=>{guidePhase=Math.max(0,guidePhase-1);drawGuide()};
+$('guideNext').onclick=()=>{guidePhase=Math.min(2,guidePhase+1);drawGuide()};
+$('tech').addEventListener('change',()=>{guidePhase=0;drawGuide()});drawGuide();
