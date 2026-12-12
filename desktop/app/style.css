@@ -12,3 +12,5 @@
 .angle{gap:8px;align-items:baseline}.angle span:last-child{text-align:right;font-variant-numeric:tabular-nums}.angle[data-state="different"] span:last-child{color:var(--gold)}.angle[data-state="missing"] span:last-child{color:var(--muted)}
 
 .timedPanel{margin:16px 0 0;padding:12px;border:1px solid var(--line);border-radius:10px}.timedPanel h3{font-size:16px;margin:0;color:var(--gold)}.timedPanel p,.timedPanel li{font-size:13px}.timedPanel button{margin:8px 0}.timedPanel progress{width:100%;accent-color:var(--gold);height:12px}.timedPanel .score{font-size:32px;margin:8px 0}.timedPanel ul{padding-left:20px}#timedResult{color:var(--gold);font-weight:600}
+
+#guidedControls progress{width:100%;accent-color:var(--gold)}#guidedStatus[data-kind=good]{color:#72cf91}#guidedStatus[data-kind=warn]{color:var(--gold)}.viewport:has(#empty:not([hidden])) video,.viewport:has(#empty:not([hidden])) canvas{visibility:hidden}#guidedReport p{font-size:13px;margin:6px 0}

@@ -12,7 +12,7 @@ try:
   if proc.poll() is not None: raise RuntimeError('Server exited')
   try:
    with urllib.request.urlopen(origin+'/health',timeout=1) as res:
-    if res.read()==b'KIAI_DESKTOP_0.3.4': break
+    if res.read()==b'KIAI_DESKTOP_0.3.5': break
   except OSError: pass
   time.sleep(.25)
  else: raise RuntimeError('Server did not start')
@@ -34,6 +34,16 @@ try:
   page.route('**/*',route)
   page.goto(origin+'/')
   page.evaluate("""async()=>{const p=await model(); const c=document.createElement('canvas'); c.width=640;c.height=480;const ctx=c.getContext('2d');ctx.fillStyle='black';ctx.fillRect(0,0,640,480);await deadline(p.send({image:c}),30000,'Blank-frame inference timed out');}""")
+  page.wait_for_function("window.KiAiGuided !== undefined")
+  assert page.locator('#guidedExercise option').count()==5
+  page.evaluate("""()=>{active=true;sourceKind='webcam';Object.defineProperty(video,'paused',{configurable:true,get:()=>false});KiAiGuided.sync()}""")
+  assert page.locator('#guidedStart').is_enabled()
+  page.evaluate("""async()=>{const {EXERCISES}=await import('/guided/guide.mjs');const ex=EXERCISES[0],w=[],s=[];for(const [i,[x,y]] of Object.entries(ex.poses[1])){w[i]={x:x/100,y:y/100,z:0};s[i]={x:x/320,y:y/222,visibility:1}}const start=performance.now();KiAiGuided.begin(start);for(let t=0;t<=14000;t+=100)KiAiGuided.frame(start+t,w,s)}""")
+  assert 'Cerca del ejemplo' in page.locator('#guidedStatus').inner_text()
+  assert '8.0 de 8 s válidos' in page.locator('#guidedReport').inner_text()
+  page.evaluate("()=>KiAiGuided.cancel()")
+  assert 'Cerca del ejemplo' in page.locator('#guidedStatus').inner_text()
+  print('PASS Android shared guided controller on embedded Windows server')
   assert not blocked,blocked
   print('PASS actual local pose initialization and blank inference, no external network requests')
   browser.close()
