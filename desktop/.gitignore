@@ -1,0 +1,4 @@
+app/pose/
+app/pose-staging/
+dist/
+*.exe

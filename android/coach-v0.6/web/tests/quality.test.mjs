@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';
+import {angle,compare,validReference,validateImport,matchPhase} from '../src/motion.mjs';
+import {EXERCISES,sessionState,observeHold,finishCycle,guideFeedback,guideMessage,guideAngles} from '../src/guide.mjs';
+const vals=Array(8).fill(90),frames=Array.from({length:20},(_,i)=>({t:i*200,values:[...vals]}));
+test('null frame rejected instead of crashing',()=>{const f=[...frames];f[2]=null;assert.ok(!validReference({name:'test',frames:f}));assert.equal(validateImport({schema:'kiai-reference-v1',reference:{name:'test',frames:f}}),null)});
+test('sparse frame arrays rejected',()=>{const f=[...frames];delete f[2];assert.ok(!validReference({name:'test',frames:f}))});
+test('sparse angle arrays rejected',()=>{const f=structuredClone(frames);delete f[2].values[1];assert.ok(!validReference({name:'test',frames:f}))});
+test('out of range angles never match',()=>assert.equal(compare(Array(8).fill(181),Array(8).fill(181)),null));
+test('overflow geometry rejected',()=>assert.equal(angle({x:1e308,y:0,z:0},{x:0,y:0,z:0},{x:1e308,y:0,z:0}),null));
+test('phase skips invalid frame safely',()=>assert.equal(matchPhase([null],vals,0,0),null));
+test('long frame gap breaks continuous match',()=>{const s=sessionState();for(let i=0;i<6;i++)observeHold(s,100,true);observeHold(s,500,true);for(let i=0;i<6;i++)observeHold(s,100,true);finishCycle(s);assert.equal(s.matched,0);assert.equal(s.observed,1)});
+test('out of range guide angles fail closed',()=>{const e=EXERCISES[0],a=guideAngles(e.poses[1]);const b=[...a];b[2]=181;assert.equal(guideFeedback(e,a,b),null)});
+test('shoulder feedback avoids flexion claim',()=>assert.match(guideMessage({bad:[{name:'Hombro izquierdo',delta:40}]}),/ángulo diferente/));

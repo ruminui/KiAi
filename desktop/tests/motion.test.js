@@ -1,0 +1,34 @@
+const {test}=require('node:test'),assert=require('node:assert/strict'),E=require('../app/engine.js'),M=require('../app/motion.js');
+const tech='jab', angles=(v=0)=>Object.fromEntries(E.TECH[tech].map((k,i)=>[k,90+(i===0?v:0)]));
+const frames=(peak=60,step=100)=>Array.from({length:21},(_,i)=>({t:i*step,a:angles(peak*(1-Math.abs(i-10)/10))}));
+const ref=M.reference(frames(),tech);
+test('reference resampled to 32 frames',()=>{assert.equal(ref.frames.length,32);assert.equal(ref.frames[0].codoI,90);assert.equal(ref.frames.at(-1).codoI,90);assert.ok(M.validRef(ref,tech))});
+test('identical sequence scores 100',()=>{let r=M.compare(frames(),ref,tech);assert.equal(r.score,100);assert.equal(r.match,true)});
+test('different cadence normalizes but reports ratio',()=>{let r=M.compare(frames(60,150),ref,tech);assert.equal(r.score,100);assert.equal(r.ratio,1.5);assert.equal(r.match,true)});
+test('too slow rejects match',()=>assert.equal(M.compare(frames(60,250),ref,tech).match,false));
+test('small angular excursion rejects match',()=>assert.equal(M.compare(frames(10),ref,tech).match,false));
+test('different angles reduce similarity',()=>assert.ok(M.compare(frames(30),ref,tech).score<100));
+test('no return rejects reference',()=>{let f=frames();f.at(-1).a=angles(40);assert.throws(()=>M.reference(f,tech))});
+test('static reference rejected',()=>assert.throws(()=>M.reference(frames(0),tech)));
+test('invalid technique rejected',()=>assert.throws(()=>M.reference(frames(),'__proto__')));
+test('long gap rejected',()=>{let f=frames();f[10].t+=500;assert.throws(()=>M.reference(f,tech))});
+test('missing joint rejected',()=>{let f=frames();delete f[10].a.codoI;assert.equal(M.compare(f,ref,tech),null)});
+test('invalid reference rejected',()=>{assert.equal(M.validRef({...ref,duration:0},tech),false);assert.equal(M.validRef(ref,'__proto__'),false)});
+test('recorder samples continuous frames',()=>{let r=new M.Recorder(tech);for(let f of frames())assert.ok(r.add(f.a,f.t+1000));assert.ok(M.validRef(r.finish(),tech))});
+test('recorder ignores duplicate and too close timestamps',()=>{let r=new M.Recorder(tech);r.add(angles(),0);r.add(angles(),0);r.add(angles(),30);assert.equal(r.frames.length,1)});
+test('recorder rejects lost visibility',()=>{let r=new M.Recorder(tech);r.add(angles(),0);assert.equal(r.add({},100),false);assert.throws(()=>r.finish())});
+test('recorder rejects backwards time',()=>{let r=new M.Recorder(tech);r.add(angles(),100);assert.equal(r.add(angles(),50),false)});
+test('recorder rejects timeout',()=>{let r=new M.Recorder(tech);for(let t=0;t<=12000;t+=100)r.add(angles(),t);assert.equal(r.add(angles(),12100),false)});
+function ready(c){for(let t=0;t<=300;t+=100)c.add(angles(),t)}
+function movement(c,start=400){let out=[];for(let i=0;i<=20;i++)out.push(c.add(angles(60*(1-Math.abs(i-10)/10)),start+i*100));for(let t=start+2100;t<=start+2400;t+=100)out.push(c.add(angles(),t));return out}
+test('automatic cycle detected once',()=>{let c=new M.Cycle(tech,ref);ready(c);let o=movement(c).filter(r=>r.state==='complete');assert.equal(o.length,1);assert.ok(o[0].result);assert.equal(o[0].result.match,true)});
+test('two cycles detected independently',()=>{let c=new M.Cycle(tech,ref);ready(c);let o=movement(c);for(let t=2900;t<=3300;t+=100)c.add(angles(),t);o.push(...movement(c,3400));assert.equal(o.filter(r=>r.state==='complete').length,2)});
+test('static pose does not count',()=>{let c=new M.Cycle(tech,ref);for(let t=0;t<5000;t+=100)assert.notEqual(c.add(angles(),t).state,'complete')});
+test('occluded cycle discarded',()=>{let c=new M.Cycle(tech,ref);ready(c);c.add(angles(40),400);assert.equal(c.add({},500).state,'visibility');assert.notEqual(c.add(angles(),600).state,'complete')});
+test('seek or timestamp gap discards cycle',()=>{let c=new M.Cycle(tech,ref);ready(c);c.add(angles(40),400);assert.equal(c.add(angles(),1000).state,'visibility')});
+test('incomplete excursion never counts',()=>{let c=new M.Cycle(tech,ref);ready(c);c.add(angles(15),400);for(let t=500;t<1000;t+=100)assert.notEqual(c.add(angles(),t).state,'complete')});
+test('valid movement backup',()=>assert.ok(M.validStore({schema:1,references:{jab:ref},history:[{tech,date:0,source:'video',reps:2,matches:1,score:80}]})));
+test('backup rejects impossible counters',()=>assert.equal(M.validStore({schema:1,references:{jab:ref},history:[{tech,date:0,source:'video',reps:2,matches:3,score:80}]}),false));
+test('backup rejects unknown tech',()=>assert.equal(M.validStore({schema:1,references:{unknown:ref},history:[]}),false));
+test('one joint with a large error rejects match even if average is small',()=>{let f=frames();for(let x of f)x.a.codoI=180-x.a.codoI;assert.equal(M.compare(f,ref,tech).match,false)});
+test('different ending pose rejects match',()=>{let f=frames();f.at(-1).a=angles(25);assert.equal(M.compare(f,ref,tech).match,false)});
