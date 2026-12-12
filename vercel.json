@@ -1,8 +1,8 @@
 {
   "framework": null,
   "installCommand": "echo 'Static KiAi web; no package install required'",
-  "buildCommand": "node --test android/coach-v0.6/web/tests/*.test.mjs && node --check android/coach-v0.6/web/src/app.mjs",
-  "outputDirectory": "android/coach-v0.6/web",
+  "buildCommand": "node --test android/coach-v0.6/web/tests/*.test.mjs && node --check android/coach-v0.6/web/src/app.mjs && node --check android/coach-v0.6/web/src/coach-ui.mjs && mkdir -p public && cp android/coach-v0.6/web/index.html android/coach-v0.6/web/style.css public/ && cp -r android/coach-v0.6/web/src public/",
+  "outputDirectory": "public",
   "headers": [
     {
       "source": "/(.*)",
