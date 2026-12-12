@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '22'
       - name: JavaScript tests
-        run: node --test tests/engine.test.js tests/motion.test.js
+        run: node --test tests/engine.test.js tests/motion.test.js tests/timed.test.js
       - name: Provision pinned pose assets
         run: node tools/provision-pose.cjs
       - name: Go tests
