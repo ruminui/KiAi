@@ -12,7 +12,7 @@ try:
   if proc.poll() is not None: raise RuntimeError('Server exited')
   try:
    with urllib.request.urlopen(origin+'/health',timeout=1) as res:
-    if res.read()==b'KIAI_DESKTOP_0.3.2': break
+    if res.read()==b'KIAI_DESKTOP_0.3.3': break
   except OSError: pass
   time.sleep(.25)
  else: raise RuntimeError('Server did not start')
