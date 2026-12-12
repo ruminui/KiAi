@@ -2,7 +2,7 @@ import {JOINTS,angle} from './motion.mjs';
 import {guideAngles,guideFeedback,inFrame} from './guide.mjs';
 import {lateralBaseWidth} from './progress.mjs';
 // Compare only exercise-specific measurements, never unrelated hidden joints.
-export const POSTURE_MS=8000, PREP_MS=5000, MAX_CAPTURE_MS=35000;
+export const POSTURE_MS=8000, PREP_MS=5000, MAX_CAPTURE_MS=35000, FRAME_WAIT_MS=35000;
 const landmarkNames={0:'cabeza',11:'hombro izquierdo',12:'hombro derecho',13:'codo izquierdo',14:'codo derecho',15:'mano izquierda',16:'mano derecha',23:'cadera izquierda',24:'cadera derecha',25:'rodilla izquierda',26:'rodilla derecha',27:'tobillo izquierdo',28:'tobillo derecho'};
 export function postureAssessment(ex,world,lm,side=null){
  if(!lm?.length)return {sample:null,reason:'No detecto una persona. Mejorá la luz y acercate al encuadre.'};
@@ -10,7 +10,7 @@ export function postureAssessment(ex,world,lm,side=null){
  const ok=i=>inFrame(lm,i)&&[world?.[i]?.x,world?.[i]?.y,world?.[i]?.z].every(Number.isFinite);
  const extra=ex.id==='guard'?[0,11,12,15,16]:ex.id==='base'?[11,12,27,28]:[];
  const choices=ex.side?(side?[side]:['left','right']):['front'];
- let reason='No hay suficientes medidas articulares.';
+ let reason='No hay suficientes medidas articulares.',best=null;
  for(const chosen of choices){
  const indices=ex.joints.filter(i=>chosen==='front'||i%2===(chosen==='left'?0:1));
  const needed=[...new Set([...indices.flatMap(i=>JOINTS[i].slice(1)),...extra])];
@@ -28,9 +28,10 @@ export function postureAssessment(ex,world,lm,side=null){
   const w=lateralBaseWidth(world,lm);if(w===null)return {sample:null,reason:'No puedo medir la base. Mirá de frente, con los pies visibles y sin cruzarlos.'};
   checks.push({key:'base',label:'Separación de pies',delta:Math.max(0,1.15-w),limit:0,kind:'base'});
  }
- return {sample:{side:chosen,checks},reason:''};
+ const quality=Math.min(...needed.map(i=>lm[i].visibility));
+ if(!best||quality>best.quality)best={sample:{side:chosen,checks},quality,reason:''};
  }
- return {sample:null,reason};
+ return best||{sample:null,reason};
 }
 export function postureSample(ex,world,lm,side=null){return postureAssessment(ex,world,lm,side).sample;}
 export function postureState(){return {last:null,lastSample:null,validMs:0,matchingMs:0,frames:0,side:null,stats:{},gaps:0,missing:0,liveMatchMs:0};}
@@ -63,4 +64,11 @@ export function postureResult(s){
  const values=Object.values(s.stats),good=values.filter(a=>a.good/s.validMs>=.8).map(a=>a.label),bad=values.filter(a=>(a.positive+a.negative)/s.validMs>.2).sort((a,b)=>(b.positive+b.negative)-(a.positive+a.negative));
  const corrections=bad.map(correction);if(match<.8&&!corrections.length)corrections.push('Mantené todas las articulaciones evaluadas cerca del ejemplo al mismo tiempo.');
  return {status:match>=.8&&!corrections.length?'matched':'adjust',coverage,match,good,corrections};
+}
+
+// Recovery is deliberately separate from scoring: never combine two anatomical sides.
+export function profileRecovery(previous,now,locked,alternate,remaining,restarts){
+ if(!Number.isFinite(now)||!locked||locked==='front'||!alternate||alternate===locked||remaining<10000||restarts>=1)return {pending:null,restart:false};
+ const pending=previous&&previous.side===alternate&&now>previous.last&&now-previous.last<=750?{...previous,last:now}:{side:alternate,since:now,last:now};
+ return {pending,restart:now-pending.since>=1500};
 }
