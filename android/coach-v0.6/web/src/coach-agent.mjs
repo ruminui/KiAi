@@ -7,7 +7,7 @@ export function respond(question,context={}){
  const result=(text,action=null)=>({text,action});
  if(!q)return result('Elegí una consulta o escribí una pregunta sobre tu práctica.');
  if(/dolor|duele|lesion|lastim|mareo|fractura/.test(q))return result('Si sentís dolor o mareo, detené la práctica. No puedo diagnosticar lesiones ni evaluar si un movimiento es seguro. Consultá a un profesional.',context.active?'stop':null);
- if(/^(detener|parar|cancelar|pausar)( entrenamiento| camara| practica| sesion)?[.!]?$/i.test(q))return result(context.active?'Detengo el entrenamiento.':'La cámara ya está apagada.',context.active?'stop':null);
+ if(/^(detener|detene|para|parar|cancelar|cancela|pausar|pausa)( (el|la))?( entrenamiento| camara| practica| sesion)?[.!]?$/i.test(q))return result(context.active?'Detengo el entrenamiento.':'La cámara ya está apagada.',context.active?'stop':null);
  if(/^(empezar|iniciar|comenzar)( entrenamiento| practica| sesion)?[.!]?$/i.test(q))return result(context.active?'Ya estamos entrenando. Seguí las indicaciones en vivo.':'Tocá Empezar entrenamiento y autorizá la cámara. No la activo sin que lo decidas.');
  if(/privacidad|datos|video|graba|internet|offline/.test(q))return result('MediaPipe analiza la cámara en el dispositivo. No guardamos ni enviamos video en este flujo. El navegador descarga el motor y el modelo de Internet. El historial de sesiones queda en este dispositivo.');
  if(/resultado|puntaje|puntuacion|progreso|como me fue|evaluacion|resumen/.test(q))return result(summary?'Último resultado: '+summary:context.active?'La evaluación sigue en curso. '+feedback+' '+detail:'Todavía no hay un resultado de esta sesión. Elegí un ejercicio y completá la evaluación.');
@@ -17,7 +17,7 @@ export function respond(question,context={}){
  return result('Puedo explicar el ejercicio, consultar qué indica la cámara, resumir el resultado, explicar privacidad o detener la práctica. No soy un modelo de conversación abierta ni un instructor certificado.');
 }
 export function speakCoach(text,env=globalThis){
- try{const synth=env.speechSynthesis;if(!synth||typeof env.SpeechSynthesisUtterance!=='function')return false;const voice=synth.getVoices().find(v=>v.localService&&/^es(-|_)/i.test(v.lang));if(!voice)return false;const u=new env.SpeechSynthesisUtterance(clean(text,850));u.lang=voice.lang;u.voice=voice;u.rate=.95;synth.cancel();synth.speak(u);return true}catch{return false}
+ try{const synth=env.speechSynthesis;if(!synth||typeof env.SpeechSynthesisUtterance!=='function')return false;const voice=synth.getVoices().find(v=>v.localService&&/^es(?:[-_]|$)/i.test(v.lang));if(!voice)return false;const u=new env.SpeechSynthesisUtterance(clean(text,850));u.lang=voice.lang;u.voice=voice;u.rate=.95;synth.cancel();synth.speak(u);return true}catch{return false}
 }
 
 export const LOCAL_OPTIONS={expectedInputs:[{type:'text',languages:['es']}],expectedOutputs:[{type:'text',languages:['es']}]};
@@ -54,4 +54,10 @@ export async function answerWithModel(model,question,context,history,signal){
  if(!model||!useGenerative(question,context,history))return {...fallback,source:'contextual'};
  try{const response=await model.prompt(buildPrompt(question,context,history),{signal});const text=clean(response,850);if(text)return {text,action:null,source:'generativo local'};}catch{}
  return {...fallback,source:'contextual'};
+}
+
+export function peerReport({device,what,good,improve}={}){
+ const d=clean(device,40)||'Sin indicar',w=clean(what,400),g=clean(good,400),i=clean(improve,500);
+ if(!w||!i)return null;
+ return 'Feedback — KiAi · Agent 3\nDispositivo: '+d+'\nProbé: '+w+'\nMe resultó útil: '+(g||'Sin indicar')+'\nMejoraría / error: '+i;
 }
