@@ -7,7 +7,7 @@ if os.environ.get('GITHUB_ACTIONS')!='true' or os.name!='nt':
  raise RuntimeError('Run only on an ephemeral Windows GitHub Actions runner')
 root=Path(__file__).resolve().parents[1]
 installer=root/'dist'/'Instalar.exe'
-version='0.3.2'
+version='0.3.3'
 def ps(script,env=None):
  return subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-Command',script],env=env,text=True).strip()
 desktop=Path(ps("[Environment]::GetFolderPath('DesktopDirectory')"))
@@ -26,7 +26,7 @@ with tempfile.TemporaryDirectory(prefix='kiai-install-test-') as tmp:
   assert shortcut.is_file()
   env['KIAI_TEST_SHORTCUT']=str(shortcut)
   info=json.loads(ps("$s=(New-Object -ComObject WScript.Shell).CreateShortcut($env:KIAI_TEST_SHORTCUT); @{target=$s.TargetPath;work=$s.WorkingDirectory}|ConvertTo-Json -Compress",env))
-  assert Path(info['target'])==target and Path(info['work'])==target.parent,info
+  assert os.path.samefile(info['target'],target) and os.path.samefile(info['work'],target.parent),info
   print('PASS installation and shortcut in disposable user directory')
   r=install();assert r.returncode==0,(r.stdout,r.stderr)
   assert hashfile(target)==hashfile(installer)
