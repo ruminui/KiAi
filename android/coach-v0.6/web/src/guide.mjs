@@ -46,3 +46,24 @@ export function guideAngles(pose){const p=i=>pose[i]&&{x:pose[i][0],y:pose[i][1]
 // Compare only during stable holds. No judgement of overall martial-arts quality.
 export function guideFeedback(ex,expected,actual){if(!actual||!expected)return null;const errors=ex.joints.flatMap(i=>Number.isFinite(expected[i])&&expected[i]>=0&&expected[i]<=180&&Number.isFinite(actual[i])&&actual[i]>=0&&actual[i]<=180?[{index:i,name:JOINTS[i][0],delta:actual[i]-expected[i]}]:[]);if(ex.side){const left=ex.joints.filter(i=>i%2===0),right=ex.joints.filter(i=>i%2===1);if(![left,right].some(side=>side.length&&side.every(i=>errors.some(e=>e.index===i))))return null;}else if(errors.length<ex.joints.length)return null;errors.sort((a,b)=>Math.abs(b.delta)-Math.abs(a.delta));return{errors,bad:errors.filter(e=>Math.abs(e.delta)>24)};}
 export function guideMessage(result){if(!result)return 'No veo bien la articulación.';if(!result.bad.length)return 'Cerca del ejemplo.';const e=result.bad[0];if(!/^(Codo|Rodilla)/.test(e.name))return `${e.name}: ángulo diferente del ejemplo.`;return `${e.name}: ${e.delta>0?'más extendido':'más flexionado'} que el ejemplo.`;}
+
+// Keep the evaluated joints on the same visible anatomical side in profile.
+export function trackingSample(ex,world,lm,preferred=null){
+ if(!trackingReady(ex,lm)||!world)return null;
+ const expected=guideAngles(ex.poses[1]);
+ const actual=JOINTS.map(([,a,b,c])=>[a,b,c].every(i=>inFrame(lm,i))?angle(world[a],world[b],world[c]):null);
+ if(!ex.side)return guideFeedback(ex,expected,actual)?{side:'front',actual}:null;
+ const needsArms=ex.joints.some(i=>i<4);
+ const sides=[['left',[11,13,15,23,25,27],0],['right',[12,14,16,24,26,28],1]];
+ if(preferred==='right')sides.reverse();
+ for(const [side,points,parity] of sides){
+  if(!points.filter(i=>needsArms||![13,15,14,16].includes(i)).every(i=>inFrame(lm,i)))continue;
+  const values=actual.map((v,i)=>i%2===parity?v:null);
+  if(guideFeedback(ex,expected,values))return {side,actual:values};
+ }
+ return null;
+}
+// Never let a countdown or a hold advance over unobserved wall-clock time.
+export function breaksContinuity(previous,now,previousSide,side){
+ return !Number.isFinite(now)||(previous!==null&&(!Number.isFinite(previous)||now<=previous||now-previous>350))||(previousSide!==null&&previousSide!==side);
+}
