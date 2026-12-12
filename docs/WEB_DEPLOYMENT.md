@@ -33,3 +33,9 @@ Fuentes: https://www.merryshipmas.com/rules y https://luma.com/he0b0xco
 - Coach contextual con intents, estado real, explicación, resultado y parada ante dolor. Usa MediaPipe y Web Speech API con voz local española cuando disponible; no hay LLM ni micrófono, cuenta, claves ni API generativa. Se mantiene texto si no hay voz. No es instructor certificado.
 - Demo pública experimental, no release integrada ni aceptación física. Android candidata CI exitosa; Windows candidata CI falló. No se han publicado instaladores finales.
 - Reglamento 12/12: Open build es elegible para premio local USD 200; para entrega global se requiere feedback 2/2/1 y link sin contraseña. Confirmar condiciones específicas de la jornada local con organizador. https://www.merryshipmas.com/rules
+
+## Chat Agent v2 — 12/12/2026
+
+- Fuente: 44ab6e0e5219b1b81c36d86aedc70efc055c1925. Vercel deployment dpl_AAYd8KRUu1L8X4kFqy8XVATW26fE READY, alias https://kiai-hackathon.vercel.app. Despliegue directo de 15 archivos (4 suites seleccionadas), 65/65 PASS, 0 FAIL. Doce pruebas nuevas de conversación, contexto y adaptador de modelo con mocks; no prueban inferencia real Gemini Nano ni DOM físico.
+- Chat multiturno en memoria de pestaña, borrado, repreguntas, estado real de sesión, voz local y modelo opcional Chrome Prompt API LanguageModel (español). Sin API key, sin servicio de chat remoto; disponibilidad y descarga dependen del navegador/equipo. Fallback contextual universal; el LLM no ejecuta acciones ni determina mediciones. No se cambió el motor de pose ni se tocaron las ramas Android/Windows.
+- Pendiente: prueba humana del chat, voz e inferencia local; compatibilidad móvil; acceso anónimo; ocho suites restantes. Fuente API: https://developer.chrome.com/docs/ai/prompt-api
