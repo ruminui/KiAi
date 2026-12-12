@@ -11,5 +11,12 @@ function median(values){let a=[...values].sort((x,y)=>x-y);return a.length%2?a[a
 class Calibration{constructor(tech,count=12){this.tech=tech;this.count=count;this.frames=[]} add(angles){if(!complete(angles,this.tech)){this.frames=[];return null}this.frames.push({...angles});if(this.frames.length>this.count)this.frames.shift();if(this.frames.length<this.count)return null;let keys=TECH[this.tech];if(keys.some(k=>Math.max(...this.frames.map(a=>a[k]))-Math.min(...this.frames.map(a=>a[k]))>12)){this.frames.shift();return null}return Object.fromEntries(keys.map(k=>[k,median(this.frames.map(a=>a[k]))]))}}
 function validBackup(data){if(!data||![1,2].includes(data.schema)||!data.references||typeof data.references!=='object'||Array.isArray(data.references)||!Array.isArray(data.history)||data.history.length>100)return false;return Object.entries(data.references).every(([k,v])=>Object.hasOwn(TECH,k)&&v&&Number.isFinite(v.date)&&Math.abs(v.date)<=8640000000000000&&complete(v.angles,k))&&data.history.every(s=>s&&Object.hasOwn(TECH,s.tech)&&Number.isFinite(s.date)&&Math.abs(s.date)<=8640000000000000&&Number.isSafeInteger(s.frames)&&s.frames>=0&&(s.score===null||Number.isFinite(s.score)&&s.score>=0&&s.score<=100)&&['webcam','video'].includes(s.source))}
 class Stability{constructor(ms=750){this.ms=ms;this.reset()}reset(){this.key=null;this.since=0;}update(result,now){if(result.state!=='ok'||!result.issues.length){this.reset();return null;}let i=result.issues[0],key=i.key+Math.sign(i.delta);if(key!==this.key){this.key=key;this.since=now;}return now-this.since>=this.ms?i:null;}}
-const api={JOINTS,LABELS,TECH,angle,measure,compare,Stability,complete,Calibration,validBackup};if(typeof module!=='undefined')module.exports=api;else root.KiAi=api;
+function jointRows(current,ref,tech,tol=18){
+ const keys=Object.hasOwn(TECH,tech)?TECH[tech]:[],ready=complete(current,tech),hasRef=complete(ref,tech);
+ tol=Number.isFinite(tol)?Math.max(5,Math.min(45,tol)):18;
+ const valid=v=>Number.isFinite(v)&&v>=0&&v<=180;
+ const rows=keys.map(key=>{const value=valid(current?.[key])?current[key]:null,target=hasRef?ref[key]:null,delta=ready&&hasRef?value-target:null;return {key,value,target,delta,state:value===null?'missing':delta===null?'ungraded':Math.abs(delta)>tol?'different':'near'}});
+ return {visible:rows.filter(r=>r.value!==null).length,total:keys.length,ready,rows};
+}
+const api={jointRows,JOINTS,LABELS,TECH,angle,measure,compare,Stability,complete,Calibration,validBackup};if(typeof module!=='undefined')module.exports=api;else root.KiAi=api;
 })(globalThis);
