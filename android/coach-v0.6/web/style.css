@@ -5,3 +5,5 @@
 .setup{margin-top:6px}.summary{border:1px solid var(--line);padding:12px;border-radius:10px;color:var(--gold);font-weight:700;line-height:1.4}.live .lesson{margin-bottom:6px}.live .setup{display:none}.live #example{height:95px}.live #stage{aspect-ratio:16/10}.live .feedback{min-height:66px}.live #instruction{margin-top:6px}.live .demo{padding:5px}.live .training{margin-top:6px} @media(max-width:380px){main{padding:9px}.lesson,.training{padding:10px}}
 
 #mode{width:100%;margin-top:5px}.summary strong{display:block;font-size:19px}.summary p,.summary li{font-size:14px;color:var(--white);font-weight:500}.summary ul{padding-left:20px}.live #mode,.live label[for=mode]{display:none}
+
+body:not(.live) #stage video,body:not(.live) #stage canvas{display:none}
