@@ -1,0 +1,25 @@
+{
+  "framework": null,
+  "installCommand": "echo 'Static KiAi web; no package install required'",
+  "buildCommand": "node --test android/coach-v0.6/web/tests/*.test.mjs && node --check android/coach-v0.6/web/src/app.mjs",
+  "outputDirectory": "android/coach-v0.6/web",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Permissions-Policy",
+          "value": "camera=(self), microphone=(), geolocation=()"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ]
+}
