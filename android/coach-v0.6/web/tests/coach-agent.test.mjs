@@ -1,0 +1,13 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {respond,speakCoach} from '../src/coach-agent.mjs';
+test('explains selected exercise from real instructions',()=>assert.match(respond('Explicá el ejercicio',{exercise:'Guardia',instruction:'Manos arriba'}).text,/Manos arriba/));
+test('does not claim assessment with camera off',()=>assert.match(respond('¿Cómo voy?').text,/Todavía no/));
+test('uses current measured feedback',()=>assert.match(respond('¿Qué corrijo?',{active:true,feedback:'Medición en pausa'}).text,/Medición en pausa/));
+test('does not invent summary',()=>assert.match(respond('resultado').text,/Todavía no/));
+test('summarizes actual report',()=>assert.match(respond('resultado',{summary:'8 segundos medidos'}).text,/8 segundos/));
+test('pain stops active practice without diagnosis',()=>assert.equal(respond('me duele, tengo dolor',{active:true}).action,'stop'));
+test('stop is explicit',()=>assert.equal(respond('detener entrenamiento',{active:true}).action,'stop'));
+test('camera not auto started',()=>assert.equal(respond('empezar entrenamiento').action,null));
+test('unknown question has honest scope',()=>assert.match(respond('capital de Francia').text,/No soy un modelo/));
+test('speech safely unavailable',()=>assert.equal(speakCoach('hola',{}),false));
+test('speech does not choose a remote voice',()=>assert.equal(speakCoach('hola',{speechSynthesis:{getVoices:()=>[{lang:'es-AR',localService:false}]},SpeechSynthesisUtterance:class{}}),false));
+test('speech with local spanish voice',()=>{let utterance;const v={lang:'es-AR',localService:true};assert.equal(speakCoach('hola',{speechSynthesis:{getVoices:()=>[v],cancel(){},speak(u){utterance=u}},SpeechSynthesisUtterance:class{constructor(t){this.text=t}}}),true);assert.equal(utterance.text,'hola');assert.equal(utterance.voice,v)});
