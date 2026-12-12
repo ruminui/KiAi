@@ -18,3 +18,7 @@ Guardia básica frontal: cada mano (landmark 15/16) a nariz (0), distancia 3D no
 
 ## Responsables propuestos
 OpenCode/Jorge: preservar WIP, comparar offline y cámara Windows real, no rehacer empaquetado ya validado. ChatGPT: adaptación del motor de evaluación y CI compartido, Android SDK. Ambos humanos: instructor, requisitos del hackathon, validación física y aprobación de entrega.
+
+## Actualización 2026-12-12 — Windows v0.3.5 / Android v0.12
+
+Baselines de fuente: Windows a3a67b2814bc71fd7168729da1bb20df162ccff3; Android 79b6562ced47a2724c5bc1b0a996e6934fc9cd13. Los cuatro módulos de evaluación guiada desktop/app/guided/{motion,guide,progress,posture}.mjs son copias exactas por blob SHA de Android web/src. Ambos comparten cinco ejemplos, criterios geométricos y articulares, 5 s de preparación con encuadre, 8 s de exposición válida, recuperación de lado y límites de captura. El controlador de cámara Windows es independiente, conservando el modo calibrado anterior. Android v0.12 reporta 115/115 Node + 6/6 Python locales, y devolución física del usuario de cuatro ejercicios completados en versión anterior; no equivale a cuatro posturas correctas. Windows agrega 9 pruebas de controlador y prueba DOM embebida, pendientes de CI. CI conjunta anterior v0.3.4/v0.11 finalizó SUCCESS en ambos runners (Windows 49001957003 y Android 49001957025); nueva combinación requiere nueva CI. No se aprobaron gates bilaterales ni se modificó main. Pendiente prueba humana, instructor y WIP de Jorge.

@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '22'
       - name: JavaScript tests
-        run: node --test tests/engine.test.js tests/motion.test.js tests/timed.test.js
+        run: node --test tests/engine.test.js tests/motion.test.js tests/timed.test.js tests/guided.test.mjs
       - name: Cross-platform guard parity
         run: node --test ../shared/tests/guard-parity.test.mjs
       - name: Provision pinned pose assets

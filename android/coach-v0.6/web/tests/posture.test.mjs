@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {EXERCISES} from '../src/guide.mjs';
-import {postureAssessment,postureSample,postureState,recordPosture,postureResult,POSTURE_MS} from '../src/posture.mjs';
+import {postureAssessment,profileRecovery,postureSample,postureState,recordPosture,postureResult,POSTURE_MS} from '../src/posture.mjs';
 function input(ex){const world=Array(33).fill(null),lm=Array(33).fill(null);for(const [i,[x,y]] of Object.entries(ex.poses[1])){world[i]={x:x/100,y:y/100,z:0};lm[i]={x:x/320,y:y/222,visibility:1}}return{world,lm}}
 const frame=(delta=0,side='front')=>({side,checks:[{key:'a',label:'Codo izquierdo',kind:'bend',delta,limit:24}]});
 function run(fn){const s=postureState();for(let t=0;t<=POSTURE_MS;t+=100)recordPosture(s,t,fn(t));return postureResult(s)}
@@ -29,3 +29,7 @@ test('missing intervals pause measured time and resume within deadline',()=>{con
 test('very slow cadence fails closed and exposes gap count',()=>{const s=postureState();for(let t=0;t<=10000;t+=1000)recordPosture(s,t,frame());assert.equal(s.gaps,10);assert.equal(postureResult(s).status,'insufficient')});
 
 test('live confirmation requires consecutive matching samples, resets on loss',()=>{const s=postureState();for(let t=0;t<=600;t+=100)recordPosture(s,t,frame());assert.equal(s.liveMatchMs,600);recordPosture(s,700,null);assert.equal(s.liveMatchMs,0);recordPosture(s,800,frame());assert.equal(s.liveMatchMs,0)});
+
+test('profile initially selects the more visible coherent side',()=>{const ex=EXERCISES[4],{world,lm}=input(ex);for(const i of [11,13,15,23])lm[i].visibility=.7;assert.equal(postureAssessment(ex,world,lm).sample.side,'right');assert.equal(postureAssessment(ex,world,lm,'left').sample.side,'left')});
+test('alternate profile needs uninterrupted 1.5s before restarting',()=>{let p=null;for(let now=0;now<=1500;now+=300){const r=profileRecovery(p,now,'left','right',20000,0);p=r.pending;assert.equal(r.restart,now===1500)}});
+test('alternate recovery cannot bridge slow gaps or reuse deadline',()=>{let p=profileRecovery(null,0,'left','right',20000,0).pending;assert.equal(profileRecovery(p,1600,'left','right',20000,0).restart,false);assert.equal(profileRecovery(p,300,'left','right',9000,0).pending,null);assert.equal(profileRecovery(p,300,'left','right',20000,1).pending,null)});

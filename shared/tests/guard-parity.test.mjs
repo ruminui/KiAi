@@ -13,3 +13,6 @@ test('same lowered right hand rejected by both',()=>{const {world,screen}=frame(
 test('missing legs are not required for guard hands',()=>{const {world,screen}=frame();for(const i of [23,24,25,26,27,28]){world[i]=null;screen[i]=null}assert.deepEqual(compareHands(world,screen),[true,true])});
 test('both abstain when left hand hidden',()=>{const {world,screen}=frame();screen[15].visibility=0;assert.equal(guardSample(world,screen).state,'missing');assert.equal(postureAssessment(ex,world,screen).sample,null)});
 test('both abstain if face absent',()=>{const {world,screen}=frame();world[0]=null;assert.equal(guardSample(world,screen).state,'missing');assert.equal(postureAssessment(ex,world,screen).sample,null)});
+
+import {readFileSync} from 'node:fs';
+for(const n of ['motion','guide','progress','posture'])test('identical shared Android/Windows '+n+' module',()=>{const a=readFileSync(new URL('../../android/coach-v0.6/web/src/'+n+'.mjs',import.meta.url)),w=readFileSync(new URL('../../desktop/app/guided/'+n+'.mjs',import.meta.url));assert.deepEqual(w,a)});
