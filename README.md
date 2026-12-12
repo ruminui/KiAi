@@ -1,8 +1,9 @@
 <div align="center">
 
+<img src="docs/branding/banner.svg" alt="KiAi — Your movement. Your progress." width="100%" />
+
 # KiAi
 
-### Your movement. Your progress.
 ### Tu movimiento, tu progreso.
 
 **Camera-based martial arts practice assistant · Hackathon 2026**
@@ -11,7 +12,7 @@
 ![Android](https://img.shields.io/badge/Android-in_development-333333?style=flat-square)
 ![Windows](https://img.shields.io/badge/Windows-in_development-333333?style=flat-square)
 
-[Android](android/) · [Windows](desktop/) · [Demo](docs/DEMO.md) · [Project status](docs/PROJECT_STATUS.md) · [Contributing](CONTRIBUTING.md)
+[Android](https://github.com/ruminui/KiAi/tree/android/coach-v06) · [Windows](https://github.com/ruminui/KiAi/tree/desktop/windows) · [Demo](docs/DEMO.md) · [Project status](docs/PROJECT_STATUS.md) · [Contributing](CONTRIBUTING.md)
 
 </div>
 
@@ -38,6 +39,17 @@ KiAi propone convertir una cámara común en una herramienta de práctica guiada
 
 Los instaladores verificados se distribuirán mediante [GitHub Releases](https://github.com/ruminui/KiAi/releases). No se anuncian como disponibles hasta que estén publicados y comprobados.
 
+## Desarrollo activo
+
+| Frente | Rama |
+|---|---|
+| Android coach | [`android/coach-v06`](https://github.com/ruminui/KiAi/tree/android/coach-v06) |
+| Android desarrollo | [`dev/chatgpt-android`](https://github.com/ruminui/KiAi/tree/dev/chatgpt-android) |
+| Windows | [`desktop/windows`](https://github.com/ruminui/KiAi/tree/desktop/windows) |
+| Presentación e integración | `main` |
+
+Las ramas pueden tener avances que todavía no están integrados en main. Consultar su documentación y pruebas antes de descargar o publicar.
+
 ## Tecnología y evidencia
 
 El motor recuperado de Android v0.2 utiliza JavaScript, estimación de pose con MediaPipe y comparación de ocho ángulos corporales; el contenedor Android utiliza Java y WebView. El paquete histórico incluye un informe de 18 pruebas del motor y catálogo aprobadas. No equivale a validar la cámara, la compilación actual ni la precisión deportiva.
@@ -53,6 +65,16 @@ El motor recuperado de Android v0.2 utiliza JavaScript, estimación de pose con 
 | [Demo y pitch](docs/DEMO.md) | Problema, solución y guion de 90 segundos |
 | [Mapa del repositorio](docs/REPOSITORY_MAP.md) | Organización y división del trabajo |
 | [Contribuir](CONTRIBUTING.md) | Flujo de colaboración y reglas de publicación |
+| [Arquitectura](docs/ARCHITECTURE.md) | Flujo conceptual y límites |
+| [Roadmap](docs/ROADMAP.md) | Objetivos y criterios de aceptación |
+| [Equipo](docs/TEAM.md) | Coordinación de trabajo |
+| [Historial](CHANGELOG.md) | Cambios por versión |
+| [Checklist de release](docs/RELEASE_CHECKLIST.md) | Validación de instaladores |
+| [Privacidad](docs/PRIVACY.md) · [Seguridad](SECURITY.md) | Uso responsable y reportes |
+
+## Participar
+
+[Reportar un error o proponer una mejora](https://github.com/ruminui/KiAi/issues/new/choose) · [Revisar pull requests](https://github.com/ruminui/KiAi/pulls)
 
 ## English overview
 
