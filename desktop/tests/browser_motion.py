@@ -24,6 +24,14 @@ with sync_playwright() as w:
  assert d.value.suggested_filename=='KiAi-movimientos.json';print('PASS export movements')
  p.locator('#importMotion').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':b'{}'});p.wait_for_function("document.getElementById('status').textContent.includes('inválido')");print('PASS invalid import rejected')
  p.select_option('#mode','motion');assert 'Referencia:' in p.locator('#motionRef').inner_text();p.click('#removeMotion');assert 'Sin referencia' in p.locator('#motionRef').inner_text();print('PASS reference removal')
+ # Exercise schematics are available without the model, independent of grading.
+ for technique in ['guardia','jab','cross','patada','bloqueo','postura']:
+  p.select_option('#tech',technique);assert p.locator('#guideFigure line').count()==13;assert p.locator('#guidePhase').inner_text().startswith('1/3');assert p.locator('#guidePrev').is_disabled()
+  before=p.locator('#guideFigure').inner_html();p.click('#guideNext');assert p.locator('#guidePhase').inner_text().startswith('2/3');assert p.locator('#guideFigure').inner_html()!=before
+  p.click('#guideNext');assert p.locator('#guideNext').is_disabled();p.click('#guidePrev');assert p.locator('#guidePhase').inner_text().startswith('2/3')
+  assert p.locator('#score').inner_text()=='—'
+ print('PASS six exercise schematics, navigation and grading isolation')
+ p.select_option('#tech','jab');assert p.locator('#guidePhase').inner_text().startswith('1/3');print('PASS changing technique resets guide phase')
  # Simulate a stalled inference without a webcam or third-party model.
  p.evaluate("""()=>{active=true;sourceKind='video';lastFrame=-1;Object.defineProperties(video,{paused:{configurable:true,get:()=>false},readyState:{configurable:true,get:()=>2},currentTime:{configurable:true,get:()=>1}});pose={send:()=>new Promise(()=>{})};$('score').textContent='100';$('feedback').textContent='Old result';tick(generation)}""")
  p.wait_for_function("document.getElementById('score').textContent==='—'",timeout=2500);assert p.locator('#tracking').inner_text()=='Sin señal';print('PASS stalled inference clears obsolete result')
