@@ -10,7 +10,7 @@ permissions:
 jobs:
   windows:
     runs-on: windows-latest
-    timeout-minutes: 12
+    timeout-minutes: 20
     defaults:
       run:
         working-directory: desktop
@@ -25,6 +25,8 @@ jobs:
           node-version: '22'
       - name: JavaScript tests
         run: node --test tests/engine.test.js tests/motion.test.js
+      - name: Provision pinned pose assets
+        run: node tools/provision-pose.cjs
       - name: Go tests
         run: go test ./...
       - uses: actions/setup-python@v5
@@ -47,6 +49,12 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           Copy-Item dist/KiAi.exe dist/Instalar.exe
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content dist/SHA256SUMS.txt
+          Copy-Item app/pose/manifest.json dist/POSE-MANIFEST.json
+          Copy-Item app/pose/LICENSE.txt dist/MEDIAPIPE-LICENSE.txt
+      - name: Test actual model with external network blocked
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/offline_model.py
       - uses: actions/upload-artifact@v4
         with:
           name: KiAi-Desktop-unsigned
