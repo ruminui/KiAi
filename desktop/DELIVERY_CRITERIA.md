@@ -1,0 +1,32 @@
+# KiAi 1.0 — Definition of Done / entrega hackathon
+
+Fecha: 2026-12-12. Alcance propuesto para coordinar con Jorge: Windows x64 y Android, práctica guiada individual, cámara, comparación contra referencia y resultados. Proyecto independiente. No implica certificación deportiva, médica ni comercial.
+
+## Regla de cierre
+
+10/10 gates obligatorios PASS sobre el candidato final (mismo tag/SHA de código y hashes de instaladores, evidencia por plataforma). PASS parcial no cuenta. UNKNOWN/BLOCKED/FAIL/PENDING no cuentan. No hay promedio de porcentajes ni equivalencia entre CI y cámara real. Sin defectos P0/P1 abiertos. Cualquier cambio del alcance requiere acuerdo explícito del equipo y registro; no mover la meta para declarar éxito.
+
+## Gates de aceptación
+
+| ID | Gate | Criterio de aceptación y evidencia mínima |
+|---|---|---|
+| G01 | Instalación | APK Android y EXE Windows construidos desde código identificado; instalar, abrir, cerrar y volver a abrir en un Android real y Windows 10/11 x64 real (documentar versiones exactas; no prometer las no probadas). Sin IDE, cuenta de desarrollador ni privilegios admin para uso normal. SHA256, pasos y resultados. Firma APK válida; si EXE sin firma comercial, declarar y comprobar instalación segura sin desactivar protecciones, conforme al reglamento. |
+| G02 | Enseñanza | Seis ejercicios acordados: guardia, jab, cross, patada, bloqueo, postura libre. Cinco fichas con ejemplo visual autorizado, instrucciones breves, encuadre, lado/fase y referencia de comparación revisada por instructor; postura libre permite crear referencia propia. No confundir ilustración orientativa con referencia validada. |
+| G03 | Visión | Cámara real, esqueleto visible, selección de ejercicio y encuadre. Verificar permisos denegados, cámara ausente/ocupada, oclusión y reanudación. Sin feedback positivo ni medición vieja cuando no hay señal. Evidencia de prueba en ambas plataformas. |
+| G04 | Corrección | Comparar al menos guardia estática y jab/cross dinámico respecto de una referencia autorizada, emitir devolución visual y voz configurable comprensible, con articulación/fase y diferencia respecto a referencia (no diagnóstico ni prescripción). Probar caso similar, diferencia deliberada y pérdida de señal; no puntuar sin referencia o confianza suficiente. |
+| G05 | Ciclos | Contar repeticiones completas en técnicas dinámicas soportadas, distinguir ciclo detectado de ciclo similar, descartar oclusión/interrupción y evitar duplicados. Para prueba controlada: 10 ciclos válidos y 5 casos interrumpidos por plataforma; contar 10/10 y 0/5 respectivamente en el conjunto de aceptación fijado antes de probar. Publicar todos los resultados; no inferir precisión poblacional. |
+| G06 | Progreso | Resumen de sesión con técnica, repeticiones o muestras válidas, similitud y fecha; historial persiste al reiniciar; exportación e importación con rechazo de datos inválidos, borrado local voluntario. Prueba de ida y vuelta por plataforma. |
+| G07 | Privacidad y autonomía | Inferencia local; sin subir cámara, datos corporales o historial a terceros por defecto. Modelos y dependencias identificados con licencia y versiones; uso principal funciona sin Internet una vez instalado y provisionado (probar modo avión/desconexión); si necesita descarga inicial documentarla y probar el error de red. Revisar permisos, recursos y secretos; conservar control del usuario. |
+| G08 | Validación técnica y usabilidad | Revisión de ejemplos por instructor; conjunto de aceptación con consentimiento de al menos 3 adultos, 5 ejecuciones próximas a referencia y 5 diferencias predefinidas por persona para un ejercicio estático y uno dinámico: 60 casos por plataforma, pudiendo reutilizar videos autorizados para prueba de motor si procede, más cámara real. Objetivo de aceptación acordado: >=90% de casos evaluables concordantes con etiqueta de similitud del instructor, publicar también cobertura (>=90% de los 60 casos evaluables), errores, abstenciones y denominadores; 3/3 participantes completan flujo elegir→ver→practicar→resultado sin ayuda en cada plataforma. No es validación clínica/deportiva general. Si no hay instructor o corpus autorizado, BLOCKED. |
+| G09 | Calidad e integración | CI verde del SHA candidato en ambas plataformas, regresiones relevantes cubiertas, prueba E2E real de 15 minutos por plataforma sin crash/bloqueo ni pérdida de historial; contratos de nombres de técnicas, unidades y formato de resultados documentados y probados; sin P0 (seguridad, privacidad, pérdida de datos) ni P1 (bloqueo del flujo principal, corrección engañosa) abiertos. Revisión independiente por otro colaborador. |
+| G10 | Entrega | Release candidata única con APK y EXE, hashes, versiones, fuentes, README reproducible, licencias y atribuciones acordadas, limitaciones, guía de uso, demo de 90 s probada y material del jurado. Confirmar requisitos, fecha y formato del hackathon con su convocatoria; aprobación de Luciano y Jorge antes de publicación/entrega definitiva. |
+
+## Evidencia y seguimiento
+
+Cada gate se marca PASS únicamente con: fecha, plataforma, host/dispositivo, versión, SHA de commit, SHA256 del artefacto cuando aplica, prueba con resultado y denominador, enlace a evidencia y revisor. No subir grabaciones personales ni datos biométricos a este repo público; conservar evidencia autorizada y anonimizada o sintética, o referencia privada sin datos sensibles.
+
+Corte inicial: 0/10 gates completos con evidencia bilateral consolidada. Esto no significa cero funcionalidades. Windows v0.3.1 tiene checkpoint local 73/73 reportado en desktop/README.md y CI Windows exitosa para 6c24a9c36c285798b3b87b34ee0cdae72d1fca7d (https://github.com/ruminui/KiAi/actions/runs/48993267730). No sustituye G01/G03/G09. Android y requisitos oficiales no revalidados integralmente en este corte.
+
+Orden: estabilizar instalación y cámara; enseñar y corregir; contar/guardar; offline y validación con instructor; integrar, revisar y preparar release. Congelar nuevas disciplinas, ranking, cuentas, pagos, nube, análisis de impacto y otras extensiones hasta el cierre de 1.0. Reconocimiento automático opcional si la selección manual satisface el flujo; no presentarlo como implementado si no existe.
+
+La rama desktop/windows conserva esta propuesta y los criterios de cierre de PC. Coordinar aceptación común con las ramas Android y main, sin sobrescribir trabajo concurrente. No fusionar ni publicar releases sin autorización.

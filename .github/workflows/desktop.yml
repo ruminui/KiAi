@@ -1,0 +1,68 @@
+name: KiAi Desktop checks
+on:
+  push:
+    branches: [desktop/windows]
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+  pull_request:
+    paths: ['desktop/**', '.github/workflows/desktop.yml']
+permissions:
+  contents: read
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: desktop
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version-file: desktop/go.mod
+          cache: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: JavaScript tests
+        run: node --test tests/engine.test.js tests/motion.test.js tests/timed.test.js
+      - name: Cross-platform guard parity
+        run: node --test ../shared/tests/guard-parity.test.mjs
+      - name: Provision pinned pose assets
+        run: node tools/provision-pose.cjs
+      - name: Go tests
+        run: go test ./...
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.57.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+      - name: Browser regression (synthetic input)
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/browser_motion.py
+      - name: Build unsigned Windows executables
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force dist | Out-Null
+          go build -trimpath -o dist/KiAi.exe .
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          Copy-Item dist/KiAi.exe dist/Instalar.exe
+          Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content dist/SHA256SUMS.txt
+          Copy-Item app/pose/manifest.json dist/POSE-MANIFEST.json
+          Copy-Item app/pose/LICENSE.txt dist/MEDIAPIPE-LICENSE.txt
+      - name: Installer regression on Windows runner
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/installer_smoke.py
+      - name: Test actual model with external network blocked
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/offline_model.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KiAi-Desktop-unsigned
+          path: desktop/dist/
+          retention-days: 7

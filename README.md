@@ -89,3 +89,8 @@ Repositorio público de un proyecto independiente. La licencia de distribución 
 ---
 
 **KiAi · Hackathon 2026**
+
+
+## Candidata conjunta de integración (experimental)
+
+Ver [estado y ruta de entrega](docs/INTEGRATION_CANDIDATE.md). Esta rama no es una versión final: pruebas y revisión física pendientes.
