@@ -4,7 +4,7 @@ from cryptography.x509.oid import NameOID
 from cryptography.hazmat.primitives import hashes, serialization
 from cryptography.hazmat.primitives.asymmetric import rsa, padding
 from datetime import datetime, timezone, timedelta
-P=pathlib.Path('/mnt/data'); W=P/'KIAI_Coach_v08/web'; O=P/'kiai_coach_v08_build'
+P=pathlib.Path('/mnt/data'); W=P/'KIAI_Coach_v09/web'; O=P/'kiai_coach_v09_build'
 p16=lambda *v:S.pack('<'+'H'*len(v),*v)
 p32=lambda *v:S.pack('<'+'I'*len(v),*v)
 def uleb(v):
@@ -160,7 +160,7 @@ def attr(n,val,ns=True):
 def start(n,attrs=()):
  attrs=sorted(attrs,key=lambda a: names.get(a[0],0));return node(0x102,p32(NO,idx(n))+p16(20,20,len(attrs),0,0,0)+b''.join(attr(*a) for a in attrs))
 def end(n):return node(0x103,p32(NO,idx(n)))
-xml=ns(True)+start('manifest',[('package','com.kiai.coach',False),('versionCode',6),('versionName','0.8.0-test')])+start('uses-sdk',[('minSdkVersion',26),('targetSdkVersion',28)])+end('uses-sdk')
+xml=ns(True)+start('manifest',[('package','com.kiai.coach',False),('versionCode',7),('versionName','0.9.0-test')])+start('uses-sdk',[('minSdkVersion',26),('targetSdkVersion',28)])+end('uses-sdk')
 for p in ['android.permission.INTERNET','android.permission.CAMERA']:xml+=start('uses-permission',[('name',p)])+end('uses-permission')
 xml+=start('application',[('label','KIAI Coach'),('allowBackup',False),('hardwareAccelerated',True)])+start('activity',[('name','com.kiai.coach.MainActivity'),('exported',True)])+start('intent-filter')+start('action',[('name','android.intent.action.MAIN')])+end('action')+start('category',[('name','android.intent.category.LAUNCHER')])+end('category')+end('intent-filter')+end('activity')+end('application')+end('manifest')+ns(False)
 raw=bytearray();off=[]
@@ -183,4 +183,4 @@ for part in parts:
  for j in range(0,len(part),1048576):p=part[j:j+1048576];dig.append(H.sha256(b'\xa5'+p32(len(p))+p).digest())
 digest=H.sha256(b'\x5a'+p32(len(dig))+b''.join(dig)).digest();lp=lambda b:p32(len(b))+b;alg=0x0103 # RSA PKCS1 SHA256
 signed=lp(lp(p32(alg)+lp(digest)))+lp(lp(der))+lp(b'');sig=key.sign(signed,padding.PKCS1v15(),hashes.SHA256());signer=lp(signed)+lp(lp(p32(alg)+lp(sig)))+lp(pub);v2=lp(lp(signer));pair=S.pack('<Q',4+len(v2))+p32(0x7109871a)+v2;sz=len(pair)+24;block=S.pack('<Q',sz)+pair+S.pack('<Q',sz)+b'APK Sig Block 42';endzip=bytearray(raw[e:]);S.pack_into('<I',endzip,16,cdpos+len(block));apk=raw[:cdpos]+block+raw[cdpos:e]+endzip
-out=P/'KIAI_Coach_v0.8.apk';out.write_bytes(apk);print('APK',out,len(apk),H.sha256(apk).hexdigest())
+out=P/'KIAI_Coach_v0.9.apk';out.write_bytes(apk);print('APK',out,len(apk),H.sha256(apk).hexdigest())
