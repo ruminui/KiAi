@@ -18,3 +18,10 @@ From this directory, run `node --test web/tests/*.test.mjs` (Node 22) and `node 
 4. Offline model packaging and privacy/licensing verification. Publish approved installers only after review. The APK was delivered separately and is not a GitHub Release.
 
 No EXOVIA code or secrets are included. Coordinate with Jorge through review before merging.
+
+## Checkpoint v0.7 — 2026-12-12
+The active source in this historical directory is now v0.7; v0.6 remains in Git history. Changes: coherent single-side profile sampling, continuous countdown/hold reset after gaps over 350 ms or side changes, immediate cancellation of stale voice on loss of tracking, and filtering of invalid landmarks. No new exercise claims.
+
+Local Node 22.16.0: `node --test web/tests/*.test.mjs` 57/57 PASS (11 new); `node --check web/src/app.mjs` and guide.mjs PASS. Six modified/new source/build files checked against Git blob SHA. Experimental APK v0.7.0-test versionCode 5; package com.kiai.coach; same certificate SHA-256 as v0.6; SHA-256 `948e00414ffab978727950af2997f9e2c35aad8172bd3742a77e0963a996938c`. Local custom verifier PASS for APK v2 signature/digest, ZIP CRC, DEX checksum, embedded JS syntax and binary manifest structure. Simulated browser end-to-end run timed out; not passed. Physical camera, voice, install/update and standard SDK build still unverified. APK distributed separately, not a GitHub Release.
+
+G06/G07/G08/G10 improved, but no acceptance gate closed: no full movement validation or physical evidence. Keep PR #1 for team review; no merge or production publication. Main and Windows untouched.
