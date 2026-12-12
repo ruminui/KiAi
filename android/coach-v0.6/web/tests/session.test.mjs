@@ -1,0 +1,9 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {EXERCISES,geometryFeedback,sessionState,observeHold,finishCycle,resetHold,cameraError} from '../src/guide.mjs';
+const pose=(ex)=>{let w=Array.from({length:33},()=>({x:0,y:0,z:0,visibility:0}));for(let [i,[x,y]] of Object.entries(ex.poses[1]))w[i]={x:x/100,y:y/100,z:0,visibility:1};return w};
+test('guard accepts illustrated geometry, rejects distant hands',()=>{let w=pose(EXERCISES[0]);assert.deepEqual(geometryFeedback(EXERCISES[0],w,w),{});w[15].y+=1;assert.match(geometryFeedback(EXERCISES[0],w,w).message,/manos/)});
+test('base detects narrow feet despite unchanged knee measurements',()=>{let w=pose(EXERCISES[1]);assert.deepEqual(geometryFeedback(EXERCISES[1],w,w),{});w[27].x=w[28].x+.01;assert.match(geometryFeedback(EXERCISES[1],w,w).message,/pies/)});
+test('missing geometry never becomes a positive assessment',()=>{let w=pose(EXERCISES[0]);w[15].visibility=.2;assert.equal(geometryFeedback(EXERCISES[0],w,w).missing,true)});
+test('no elapsed time alone is counted as observed or matched',()=>{let s=sessionState();finishCycle(s);assert.deepEqual(s,{cycles:1,observed:0,matched:0,validMs:0,matchMs:0,bestMatchMs:0})});
+test('observed and matched counters independent',()=>{let s=sessionState();for(let i=0;i<11;i++)observeHold(s,100,false);finishCycle(s);assert.equal(s.observed,1);assert.equal(s.matched,0);for(let i=0;i<11;i++)observeHold(s,100,true);finishCycle(s);assert.equal(s.observed,2);assert.equal(s.matched,1)});
+test('lost pose resets partial hold and frame gaps capped',()=>{let s=sessionState();observeHold(s,5000,true);assert.equal(s.matchMs,0);resetHold(s);finishCycle(s);assert.equal(s.matched,0)});
+test('camera errors are actionable',()=>{assert.match(cameraError({name:'NotAllowedError'}),/Ajustes/);assert.match(cameraError({name:'NotReadableError'}),/otras apps/);assert.match(cameraError({}),/Internet/)});

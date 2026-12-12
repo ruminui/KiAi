@@ -1,0 +1,24 @@
+plugins { id 'com.android.application' }
+android {
+    namespace 'com.kiai.coach'
+    compileSdk 35
+    defaultConfig {
+        applicationId 'com.kiai.coach'
+        minSdk 26
+        targetSdk 35
+        versionCode 11
+        versionName '0.12.0-sdk'
+    }
+    buildTypes {
+        debug { applicationIdSuffix '.sdk'; versionNameSuffix '-debug' }
+        release { minifyEnabled false }
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    sourceSets { main { assets.srcDirs = [rootProject.file('generated-assets')] } }
+}
+dependencies { implementation 'androidx.webkit:webkit:1.12.1' }
+tasks.register('verifyCoachAssets', Exec) {
+    workingDir rootProject.projectDir
+    commandLine 'python3', 'prepare_assets.py', '--verify'
+}
+tasks.named('preBuild').configure { dependsOn 'verifyCoachAssets' }

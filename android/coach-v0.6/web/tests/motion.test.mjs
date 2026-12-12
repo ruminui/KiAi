@@ -1,0 +1,12 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {angle,features,compare,referenceAt,validReference} from '../src/motion.mjs';
+const p=(x,y,z=0)=>({x,y,z});const f=Array(8).fill(90);
+test('right angle',()=>assert.equal(angle(p(1,0),p(0,0),p(0,1)),90));
+test('straight angle',()=>assert.equal(angle(p(1,0),p(0,0),p(-1,0)),180));
+test('degenerate angle rejected',()=>assert.equal(angle(p(0,0),p(0,0),p(1,1)),null));
+test('perfect match',()=>assert.equal(compare(f,f).score,100));
+test('deviation reduces similarity',()=>assert.equal(compare(f,Array(8).fill(135)).score,50));
+test('missing data fails closed',()=>assert.equal(compare(f,[90,90,90,null,null,null,null,null]),null));
+test('low visibility excluded',()=>assert.equal(features(Array(33).fill(p(0,0)),Array(33).fill({visibility:.3})),null));
+test('closest timed reference',()=>assert.equal(referenceAt([{t:0,values:f},{t:400,values:[1]}],390)[0],1));
+test('no stale reference',()=>assert.equal(referenceAt([{t:0,values:f}],1000),null));
+test('reference validation',()=>{const frames=Array.from({length:20},(_,i)=>({t:i*200,values:f}));assert.ok(validReference({name:'Test',frames}));assert.ok(!validReference({name:'Bad',frames:[...frames,{t:1,values:f}]}));});
