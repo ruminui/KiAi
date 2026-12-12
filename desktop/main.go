@@ -20,9 +20,9 @@ import (
 //go:embed app/*
 var assets embed.FS
 
-const version = "0.3.1"
+const version = "0.3.2"
 const address = "127.0.0.1:18743"
-const health = "KIAI_DESKTOP_0.3.1"
+const health = "KIAI_DESKTOP_0.3.2"
 
 func handler(w http.ResponseWriter, r *http.Request) {
  if r.Host != address {
@@ -39,7 +39,7 @@ func handler(w http.ResponseWriter, r *http.Request) {
  w.Header().Set("Cache-Control", "no-store")
  w.Header().Set("X-Frame-Options", "DENY")
  w.Header().Set("Permissions-Policy", "camera=(self), microphone=(), geolocation=()")
- w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' https://cdn.jsdelivr.net 'unsafe-eval'; connect-src 'self' https://cdn.jsdelivr.net; worker-src 'self' blob:; media-src 'self' blob:; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
+ w.Header().Set("Content-Security-Policy", "default-src 'self'; script-src 'self' 'unsafe-eval'; connect-src 'self'; worker-src 'self' blob:; media-src 'self' blob:; img-src 'self' data: blob:; style-src 'self'; object-src 'none'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'")
  if r.URL.Path == "/health" {
   w.Header().Set("Content-Type", "text/plain; charset=utf-8")
   fmt.Fprint(w, health)
@@ -49,9 +49,10 @@ func handler(w http.ResponseWriter, r *http.Request) {
  if name == "/" { name = "/index.html" }
  types := map[string]string{"/index.html": "text/html; charset=utf-8", "/app.js": "text/javascript; charset=utf-8", "/engine.js": "text/javascript; charset=utf-8", "/motion.js": "text/javascript; charset=utf-8", "/motion-ui.js": "text/javascript; charset=utf-8", "/style.css": "text/css; charset=utf-8"}
  t, ok := types[name]
+ if !ok { t, ok = poseAssetTypes[name] }
  if !ok { http.NotFound(w, r); return }
  b, e := assets.ReadFile("app" + name)
- if e != nil { http.Error(w, "Missing embedded asset", 500); return }
+ if e != nil { if strings.HasPrefix(name, "/pose/") { http.Error(w, "Local pose package not provisioned", 503); return }; http.Error(w, "Missing embedded asset", 500); return }
  w.Header().Set("Content-Type", t)
  http.ServeContent(w, r, name, time.Time{}, bytes.NewReader(b))
 }
@@ -105,10 +106,10 @@ func install() error {
  if e != nil { return e }
  dst := filepath.Join(dir, "KiAi.exe")
  if e = copyVerified(src, dst); e != nil { return e }
- cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", `$ErrorActionPreference='Stop'; $desktop=[Environment]::GetFolderPath('DesktopDirectory'); if(-not $desktop){throw 'Desktop unavailable'}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desktop 'KiAi Desktop 0.3.1.lnk')); $s.TargetPath=$env:KIAI_INSTALL_TARGET; $s.WorkingDirectory=Split-Path $env:KIAI_INSTALL_TARGET; $s.Description='KiAi Desktop 0.3.1'; $s.Save()`)
+ cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", `$ErrorActionPreference='Stop'; $desktop=[Environment]::GetFolderPath('DesktopDirectory'); if(-not $desktop){throw 'Desktop unavailable'}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desktop 'KiAi Desktop 0.3.2.lnk')); $s.TargetPath=$env:KIAI_INSTALL_TARGET; $s.WorkingDirectory=Split-Path $env:KIAI_INSTALL_TARGET; $s.Description='KiAi Desktop 0.3.2'; $s.Save()`)
  cmd.Env = append(os.Environ(), "KIAI_INSTALL_TARGET="+dst)
  if b, e := cmd.CombinedOutput(); e != nil { return fmt.Errorf("Aplicacion copiada en %s, pero fallo el acceso directo: %s %w", dst, b, e) }
- fmt.Println("Instalado correctamente:", dst, "\nAcceso directo: KiAi Desktop 0.3.1")
+ fmt.Println("Instalado correctamente:", dst, "\nAcceso directo: KiAi Desktop 0.3.2")
  return nil
 }
 func main() {
