@@ -1,0 +1,10 @@
+import test from 'node:test';import assert from 'node:assert/strict';import {matchPhase,validateImport,directionalFeedback} from '../src/motion.mjs';import {SOURCES,TECHNIQUES} from '../src/catalog.mjs';
+const vals=Array(8).fill(90), frames=Array.from({length:21},(_,i)=>({t:i*250,values:[...vals]}));
+test('valid import cannot assert instructor approval',()=>{const r=validateImport({schema:'kiai-reference-v1',reference:{name:'test',frames,reviewed:true}});assert.equal(r.reviewed,false)});
+test('reject malformed schema',()=>assert.equal(validateImport({reference:{name:'test',frames}}),null));
+test('reject out of range angles',()=>assert.equal(validateImport({schema:'kiai-reference-v1',reference:{name:'test',frames:frames.map(f=>({...f,values:Array(8).fill(181)}))}}),null));
+test('phase tracking cannot reverse',()=>assert.ok(matchPhase(frames,vals,4,1000).index>=4));
+test('phase tracking rejects timing gaps',()=>assert.equal(matchPhase(frames,vals,0,5000),null));
+test('phase tracker rejects incomplete pose',()=>assert.equal(matchPhase(frames,[90],0,0),null));
+test('directional correction is comparative',()=>assert.match(directionalFeedback({name:'Codo izquierdo',delta:20}),/extendido.*referencia/));
+test('catalog source IDs resolve',()=>{for(const t of TECHNIQUES)if(t[3])assert.ok(SOURCES.some(s=>s.id===t[3]))});
