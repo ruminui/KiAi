@@ -11,3 +11,17 @@ test('unknown question has honest scope',()=>assert.match(respond('capital de Fr
 test('speech safely unavailable',()=>assert.equal(speakCoach('hola',{}),false));
 test('speech does not choose a remote voice',()=>assert.equal(speakCoach('hola',{speechSynthesis:{getVoices:()=>[{lang:'es-AR',localService:false}]},SpeechSynthesisUtterance:class{}}),false));
 test('speech with local spanish voice',()=>{let utterance;const v={lang:'es-AR',localService:true};assert.equal(speakCoach('hola',{speechSynthesis:{getVoices:()=>[v],cancel(){},speak(u){utterance=u}},SpeechSynthesisUtterance:class{constructor(t){this.text=t}}}),true);assert.equal(utterance.text,'hola');assert.equal(utterance.voice,v)});
+
+import {conversationalFallback,buildPrompt,openLocalModel,useGenerative,answerWithModel} from '../src/coach-agent.mjs';
+test('follow-up repeats previous assistant answer',()=>assert.equal(conversationalFallback('Repetilo',{},[{role:'assistant',text:'Manos arriba'}]).text,'Manos arriba'));
+test('duration comes from current training configuration',()=>assert.match(conversationalFallback('¿Cuánto dura?',{setup:'8 segundos'}).text,/8 segundos/));
+test('next step after a report',()=>assert.match(conversationalFallback('¿Y ahora?',{summary:'informe'}).text,/informe/));
+test('generative model never decides live observations',()=>assert.equal(useGenerative('Contame algo',{active:true}),false));
+test('generative model never decides injury questions',()=>assert.equal(useGenerative('Me duele la rodilla'),false));
+test('prompt includes conversation and real state',()=>assert.match(buildPrompt('otra pregunta',{exercise:'Guardia'},[{role:'user',text:'Hola'}]),/Guardia.*Hola/s));
+test('no browser model falls back',async()=>assert.rejects(openLocalModel(undefined)));
+test('unsupported model is not created',async()=>assert.rejects(openLocalModel({availability:async()=> 'unavailable',create(){throw Error('must not create')}})));
+test('model opens with Spanish configuration',async()=>{const model={prompt(){}};const result=await openLocalModel({availability:async()=> 'available',create:async o=>{assert.equal(o.expectedInputs[0].languages[0],'es');return model}});assert.equal(result,model)});
+test('optional generative answer is labeled and cannot execute actions',async()=>{const r=await answerWithModel({prompt:async()=> 'Respuesta local'},'Contame algo',{},[]);assert.equal(r.source,'generativo local');assert.equal(r.action,null)});
+test('failed generation has deterministic fallback',async()=>{const r=await answerWithModel({prompt:async()=>{throw Error('offline')}},'Contame algo',{},[]);assert.equal(r.source,'contextual')});
+test('safety action remains deterministic even with model',async()=>{const r=await answerWithModel({prompt:async()=>{throw Error('must not call')}},'Tengo dolor',{active:true},[]);assert.equal(r.action,'stop')});
