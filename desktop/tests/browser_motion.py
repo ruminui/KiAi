@@ -51,7 +51,7 @@ with sync_playwright() as w:
  assert p.locator('#timedStart').is_disabled();assert 'Primero calibrá' in p.locator('#timedHint').inner_text();print('PASS timed assessment requires reference')
  p.evaluate("""()=>{refs={jab:{date:1,angles:angles(0)}};timedControls()}""")
  p.click('#timedStart');assert 'Preparación:' in p.locator('#timedClock').inner_text();assert p.locator('#timedStart').is_disabled()
- p.evaluate("""()=>{clearInterval(timedInterval);let start=timed.start;timedPulse(start);for(let i=0;i<20;i++)timed.attempt.add(angles(0),i*250);timedPulse(start+5000)}""")
+ p.evaluate("""()=>{clearInterval(timedInterval);let start=timed.start;timedPulse(start);const measure=E.measure;try{E.measure=()=>angles(0);frameGeneration=generation;frameEpoch=epoch;frameWallTime=start-1;results({});if(timed.attempt.bins.some(Boolean))throw Error('preparation sampled');for(let i=0;i<20;i++){frameWallTime=start+i*250;results({})}}finally{E.measure=measure}timedPulse(start+5000)}""")
  assert 'Bien: postura próxima' in p.locator('#timedResult').inner_text();assert '20/20' in p.locator('#timedCoverage').inner_text();assert 'temporizador' in p.locator('#history').inner_text();print('PASS timed positive result and history')
  p.click('#timedStart');p.evaluate("""()=>{clearInterval(timedInterval);let start=timed.start;for(let i=0;i<20;i++)timed.attempt.add(angles(35),i*250);timedPulse(start+5000)}""")
  assert 'Necesita correcciones' in p.locator('#timedResult').inner_text();assert 'codo izquierdo' in p.locator('#timedCorrections').inner_text();print('PASS timed negative result and specific correction')
