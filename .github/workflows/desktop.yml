@@ -27,6 +27,18 @@ jobs:
         run: node --test tests/engine.test.js tests/motion.test.js
       - name: Go tests
         run: go test ./...
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install browser test dependencies
+        run: |
+          python -m pip install playwright==1.57.0
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          python -m playwright install chromium
+      - name: Browser regression (synthetic input)
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/browser_motion.py
       - name: Build unsigned Windows executables
         shell: pwsh
         run: |
