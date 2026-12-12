@@ -25,3 +25,10 @@ test('model opens with Spanish configuration',async()=>{const model={prompt(){}}
 test('optional generative answer is labeled and cannot execute actions',async()=>{const r=await answerWithModel({prompt:async()=> 'Respuesta local'},'Contame algo',{},[]);assert.equal(r.source,'generativo local');assert.equal(r.action,null)});
 test('failed generation has deterministic fallback',async()=>{const r=await answerWithModel({prompt:async()=>{throw Error('offline')}},'Contame algo',{},[]);assert.equal(r.source,'contextual')});
 test('safety action remains deterministic even with model',async()=>{const r=await answerWithModel({prompt:async()=>{throw Error('must not call')}},'Tengo dolor',{active:true},[]);assert.equal(r.action,'stop')});
+
+import {peerReport} from '../src/coach-agent.mjs';
+test('peer feedback requires actual test and improvement',()=>assert.equal(peerReport({device:'Android',what:'Cámara'}),null));
+test('peer feedback contains no fabricated observations',()=>assert.match(peerReport({device:'Android',what:'Chat',good:'Claro',improve:'Voz'}),/Probé: Chat.*Mejoraría \/ error: Voz/s));
+test('peer feedback bounds input',()=>assert.ok(peerReport({what:'x'.repeat(1000),improve:'y'.repeat(1000)}).length<1100));
+test('natural Spanish stop command',()=>assert.equal(respond('detené el entrenamiento',{active:true}).action,'stop'));
+test('local generic Spanish voice is supported',()=>assert.equal(speakCoach('hola',{speechSynthesis:{getVoices:()=>[{lang:'es',localService:true}],cancel(){},speak(){}},SpeechSynthesisUtterance:class{}}),true));
