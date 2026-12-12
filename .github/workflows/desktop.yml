@@ -51,6 +51,10 @@ jobs:
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content dist/SHA256SUMS.txt
           Copy-Item app/pose/manifest.json dist/POSE-MANIFEST.json
           Copy-Item app/pose/LICENSE.txt dist/MEDIAPIPE-LICENSE.txt
+      - name: Installer regression on Windows runner
+        env:
+          PYTHONUTF8: '1'
+        run: python tests/installer_smoke.py
       - name: Test actual model with external network blocked
         env:
           PYTHONUTF8: '1'
