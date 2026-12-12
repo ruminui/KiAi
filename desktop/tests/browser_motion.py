@@ -2,16 +2,17 @@
 Uses about:blank and injects local files because network navigation is blocked in build sandbox."""
 from pathlib import Path
 from playwright.sync_api import sync_playwright
-import re
+import re, os, shutil
 root=Path(__file__).resolve().parents[1]/'app'
 with sync_playwright() as w:
- b=w.chromium.launch(executable_path='/usr/bin/chromium',headless=True,args=['--no-sandbox'])
+ binary=os.environ.get('KIAI_CHROMIUM') or shutil.which('chromium')
+ b=w.chromium.launch(**({'executable_path':binary} if binary else {}),headless=True,args=['--no-sandbox'])
  p=b.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
  errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.set_content(re.sub(r'<script[^>]*></script>','',(root/'index.html').read_text()).replace('<link rel="stylesheet" href="style.css">',''))
- p.add_style_tag(content=(root/'style.css').read_text())
- p.evaluate("""()=>{const store=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>store.set(k,String(v))}});window.confirm=()=>true;}""")
- for f in ['engine.js','motion.js','motion-ui.js','app.js']:p.add_script_tag(content=(root/f).read_text())
+ p.set_content(re.sub(r'<script[^>]*></script>','',(root/'index.html').read_text(encoding='utf-8')).replace('<link rel="stylesheet" href="style.css">',''))
+ p.add_style_tag(content=(root/'style.css').read_text(encoding='utf-8'))
+ p.evaluate("""()=>{const store=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>{if(window.failWrite)throw Error('storage failure');store.set(k,String(v))}}});window.confirm=()=>true;}""")
+ for f in ['engine.js','motion.js','motion-ui.js','app.js']:p.add_script_tag(content=(root/f).read_text(encoding='utf-8'))
  assert p.locator('#guideTitle').inner_text()=='Guardia';assert p.locator('#guideSteps li').count()==3;print('PASS initial guide');
  assert p.locator('#mode').input_value()=='static';assert p.locator('#staticControls').is_visible();print('PASS static initial mode and app bootstrap')
  p.select_option('#mode','motion');p.select_option('#tech','jab');assert p.locator('#motionControls').is_visible();assert not p.locator('#staticControls').is_visible();print('PASS mode switch');assert p.locator('#guideTitle').inner_text()=='Jab';assert 'ciclo completo' in p.locator('#guideMode').inner_text();print('PASS dynamic guide')
@@ -23,6 +24,11 @@ with sync_playwright() as w:
  with p.expect_download() as d:p.click('#exportMotion')
  assert d.value.suggested_filename=='KiAi-movimientos.json';print('PASS export movements')
  p.locator('#importMotion').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':b'{}'});p.wait_for_function("document.getElementById('status').textContent.includes('inválido')");print('PASS invalid import rejected')
+ # Privacy controls: cancel, fail without losing data, then clear history only.
+ p.evaluate("()=>{window.confirm=()=>false}");p.click('#clearMotionHistory');assert '1 ciclos' in p.locator('#motionHistory').inner_text();print('PASS motion history deletion can be cancelled')
+ p.evaluate("()=>{window.confirm=()=>true;window.failWrite=true}");p.click('#clearMotionHistory');assert '1 ciclos' in p.locator('#motionHistory').inner_text();assert 'No se pudo borrar' in p.locator('#motionHistoryNotice').inner_text();print('PASS failed motion history deletion preserves data')
+ p.evaluate("()=>{window.failWrite=false}");p.click('#clearMotionHistory');assert 'Sin sesiones' in p.locator('#motionHistory').inner_text();assert p.evaluate("JSON.parse(localStorage.getItem('kiai.motion.v1')).history.length===0");print('PASS motion history deleted and persisted')
+ p.evaluate("()=>{refs={jab:{date:1,angles:angles(0)}};write('kiai.refs.v1',refs);history=[{date:1,tech:'jab',source:'video',frames:1,score:100}];write('kiai.history.v1',history);showHistory()}");p.click('#clearHistory');assert 'Sin sesiones' in p.locator('#history').inner_text();assert p.evaluate("JSON.parse(localStorage.getItem('kiai.history.v1')).length===0 && !!JSON.parse(localStorage.getItem('kiai.refs.v1')).jab");print('PASS posture history deletion preserves references')
  p.select_option('#mode','motion');assert 'Referencia:' in p.locator('#motionRef').inner_text();p.click('#removeMotion');assert 'Sin referencia' in p.locator('#motionRef').inner_text();print('PASS reference removal')
  # Exercise schematics are available without the model, independent of grading.
  for technique in ['guardia','jab','cross','patada','bloqueo','postura']:
