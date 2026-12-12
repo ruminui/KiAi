@@ -8,3 +8,5 @@
 .exerciseGuide{margin:12px 0;padding:12px;border:1px solid var(--line);border-radius:8px}.exerciseGuide summary{cursor:pointer;color:var(--gold);font-weight:600}.exerciseGuide strong{display:block;margin-top:10px}.exerciseGuide ol{padding-left:20px;font-size:13px}.exerciseGuide li{margin:5px 0}.exerciseGuide p{font-size:13px}
 
 .guideVisual{margin:12px 0;padding:10px;border:1px solid var(--line);border-radius:8px;background:#121211;text-align:center}.guideVisual svg{display:block;width:100%;height:150px;margin:auto}.guideFloor{stroke:#4b473e;stroke-width:1;stroke-dasharray:3 3}.guideLimb{stroke:var(--gold);stroke-width:5;stroke-linecap:round}.guideHead{fill:none;stroke:var(--gold);stroke-width:3}.guideJoint{fill:#fff3d7}.guideNav{display:flex;gap:8px;justify-content:center;margin:8px 0}.guideNav button{flex:1;padding:6px 8px;font-size:13px}#guidePhase{color:var(--gold);font-weight:600}
+
+.angle{gap:8px;align-items:baseline}.angle span:last-child{text-align:right;font-variant-numeric:tabular-nums}.angle[data-state="different"] span:last-child{color:var(--gold)}.angle[data-state="missing"] span:last-child{color:var(--muted)}
