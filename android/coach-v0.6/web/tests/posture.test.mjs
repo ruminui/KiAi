@@ -1,6 +1,6 @@
 import test from 'node:test';import assert from 'node:assert/strict';
 import {EXERCISES} from '../src/guide.mjs';
-import {postureSample,postureState,recordPosture,postureResult,POSTURE_MS} from '../src/posture.mjs';
+import {postureAssessment,postureSample,postureState,recordPosture,postureResult,POSTURE_MS} from '../src/posture.mjs';
 function input(ex){const world=Array(33).fill(null),lm=Array(33).fill(null);for(const [i,[x,y]] of Object.entries(ex.poses[1])){world[i]={x:x/100,y:y/100,z:0};lm[i]={x:x/320,y:y/222,visibility:1}}return{world,lm}}
 const frame=(delta=0,side='front')=>({side,checks:[{key:'a',label:'Codo izquierdo',kind:'bend',delta,limit:24}]});
 function run(fn){const s=postureState();for(let t=0;t<=POSTURE_MS;t+=100)recordPosture(s,t,fn(t));return postureResult(s)}
@@ -18,5 +18,14 @@ test('long frame gaps cannot create fake coverage',()=>{const s=postureState();f
 test('invalid intervening frame is not credited',()=>{const s=postureState();recordPosture(s,0,frame());recordPosture(s,100,null);recordPosture(s,200,frame());assert.equal(s.validMs,0)});
 test('changing anatomical side cannot create a positive score',()=>{const r=run(t=>frame(0,t<3000?'left':'right'));assert.equal(r.status,'insufficient')});
 test('brief good pose at end does not erase earlier error',()=>{const r=run(t=>frame(t<6000?40:0));assert.equal(r.status,'adjust');assert.ok(r.match<.3)});
-test('nonmonotonic and outside-window timestamps ignored',()=>{const s=postureState();recordPosture(s,100,frame());recordPosture(s,90,frame());recordPosture(s,9000,frame());assert.equal(s.frames,1)});
+test('nonmonotonic and outside-window timestamps ignored',()=>{const s=postureState();recordPosture(s,100,frame());recordPosture(s,90,frame());recordPosture(s,9000,frame());assert.equal(s.frames,2)});
 test('no measurement gives no verdict',()=>assert.equal(postureResult(postureState()).status,'insufficient'));
+
+test('guard needs no hips or legs',()=>{const ex=EXERCISES[0],{world,lm}=input(ex);for(const i of [23,24,25,26,27,28]){world[i]=null;lm[i]=null;}assert.equal(run(()=>postureSample(ex,world,lm)).status,'matched')});
+test('missing relevant point gets specific reason',()=>{const ex=EXERCISES[0],{world,lm}=input(ex);lm[15]=null;assert.match(postureAssessment(ex,world,lm).reason,/mano izquierda/)});
+test('missing 3D measurements distinguished from absent person',()=>{const ex=EXERCISES[0],{lm}=input(ex);assert.match(postureAssessment(ex,[],lm).reason,/3D/);assert.match(postureAssessment(ex,[],[]).reason,/persona/)});
+test('slower 400ms inference accrues eight valid seconds',()=>{const s=postureState();for(let t=0;t<=8000;t+=400)recordPosture(s,t,frame());assert.equal(postureResult(s).status,'matched')});
+test('missing intervals pause measured time and resume within deadline',()=>{const s=postureState();for(let t=0;t<=16000;t+=200)recordPosture(s,t,t>=2000&&t<8000?null:frame());assert.equal(s.validMs,8000);assert.equal(postureResult(s).status,'matched')});
+test('very slow cadence fails closed and exposes gap count',()=>{const s=postureState();for(let t=0;t<=10000;t+=1000)recordPosture(s,t,frame());assert.equal(s.gaps,10);assert.equal(postureResult(s).status,'insufficient')});
+
+test('live confirmation requires consecutive matching samples, resets on loss',()=>{const s=postureState();for(let t=0;t<=600;t+=100)recordPosture(s,t,frame());assert.equal(s.liveMatchMs,600);recordPosture(s,700,null);assert.equal(s.liveMatchMs,0);recordPosture(s,800,frame());assert.equal(s.liveMatchMs,0)});
