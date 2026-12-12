@@ -64,3 +64,24 @@ Pruebas locales Linux: 64/64 Node (+5), 2/2 Go, 20/20 comprobaciones Chromium si
 Código: a9fdc562041e4df894ca29e909de19470f2c051d; CI: 44e847c83ddd86d0c000c94479bce872266b7e9f. G06/G07/G09. Borrado explícito y separado de historial de posturas y movimientos, con confirmación, cierre de sesión activa y conservación de referencias. Si falla la escritura, se conserva la copia disponible; una sesión no persistida permanece exportable en memoria mientras la app siga abierta. No se eliminó ningún dato real durante el desarrollo. El borrado lógico del almacenamiento de la app no garantiza eliminación forense ni de exportaciones previas.
 
 Evidencia local Linux: 64/64 Node, 2/2 Go (sin caché), 24/24 comprobaciones DOM Chromium con almacenamiento y datos sintéticos (4 nuevas), compilación cruzada Windows amd64 exitosa. Los cuatro archivos cambiados coinciden con los probados por hash Git. CI anterior exitoso: https://github.com/ruminui/KiAi/actions/runs/48996599267. La nueva CI incluye Playwright 1.57.0 y Chromium como requisito de compilación Windows; resultado remoto pendiente. No es prueba de cámara física. Permanecen pendientes validación con instructor, instalación/uso real, offline del modelo, aceptación Android y acuerdo de alcance con Jorge. Sin nuevos gates bilaterales cerrados.
+
+## Checkpoint — v0.3.2 empaquetado local del modelo
+
+Código/CI: a2a57b325ba8c810831a7ecdbf1fd21c1dace368. G01/G03/G07/G09. Se elimina el CDN durante la ejecución; los archivos de pose se sirven desde el EXE con allowlist, MIME explícito (incluye WASM) y CSP que restringe scripts/conexiones a origen local. Si faltan archivos del modelo, falla de manera explícita, sin descarga automática. Versión 0.3.2 evita sobrescribir la instalación 0.3.1.
+
+Construcción completa en desktop/ (requiere red solo para provisionar):
+
+```powershell
+node tools/provision-pose.cjs
+node --test tests/engine.test.js tests/motion.test.js
+go test -count=1 ./...
+New-Item -ItemType Directory -Force dist
+go build -trimpath -o dist/KiAi.exe .
+Copy-Item dist/KiAi.exe dist/Instalar.exe
+```
+
+El script obtiene @mediapipe/pose 0.5.1675469404 desde npm sin scripts de instalación, comprueba nombre/versión/licencia declarada Apache-2.0 y genera manifiesto SHA-256 por archivo. Incluye texto de licencia; revisión de redistribución/modelos y atribuciones por titulares aún pendiente. CI requiere verificar los archivos embebidos y ejecutar inferencia real sobre un fotograma vacío sin solicitudes externas antes de subir el artefacto. Voz offline depende de voces locales disponibles; no queda certificada por esta prueba.
+
+Verificación local Linux: 64/64 Node, 3/3 Go, 24/24 comprobaciones DOM sintéticas (91/91 en total), compilación cruzada Windows amd64 exitosa. La red del sandbox no resolvió registry.npmjs.org; el EXE local de desarrollo no incluye el modelo y no se entrega como instalador completo. JS y HTML locales coinciden en hash con GitHub; Go local tiene formato distinto. CI anterior verde: https://github.com/ruminui/KiAi/actions/runs/48997881431. Nuevo CI: https://github.com/ruminui/KiAi/actions/runs/48998879166, provisionamiento exitoso, inferencia real pendiente de confirmación al redactar. Sin nuevos gates bilaterales PASS. No fusionar ni publicar release antes de validación.
+
+Protocolo físico preparado: [HUMAN_ACCEPTANCE.md](HUMAN_ACCEPTANCE.md). No pedir pruebas físicas de un paquete incompleto. Aceptación con cámara, instructor, usabilidad, licencias, Android y jurado permanecen abiertas.
