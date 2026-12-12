@@ -38,3 +38,11 @@ Copy-Item KiAi.exe Instalar.exe
 ```
 
 En Windows: ejecutar KiAi.exe para modo portable, o Instalar.exe para instalación por usuario. Cerrar versiones anteriores si ocupan el puerto 18743. Se requiere conexión para descargar MediaPipe; cámara y correcciones reales, instalación, firma, validación marcial, referencias demostrativas aprobadas y compatibilidad Android pendientes. No se subieron binarios de la copia local ni se creó release. Los videos no se deben publicar.
+
+## Checkpoint — control de bloqueo de visión
+
+Código: ecce6dce9f57af1bfe50a04592c2a234e5e710fe; regresión: adfeb2875395a7494f84db25b9f4525ca3b0a73a. G03/G04/G09 de los criterios de entrega.
+
+- Si una inferencia demora 1 s, se invalida la medición anterior, se limpia el esqueleto y se cancela voz; a los 8 s de espera se detiene la sesión, se descarta la instancia y se permite reiniciar. Los callbacks de una instancia descartada se ignoran. Inicialización con límite de 25 s, además del límite de descarga del script. No se garantiza recuperación de recursos internos de un motor externo bloqueado.
+- Pruebas locales Linux: 59/59 Node, 2/2 Go, 15/15 comprobaciones Chromium con datos sintéticos (tres nuevas para bloqueo/timeout); compilación cruzada Windows amd64 exitosa. Blobs de app.js y browser_motion.py coinciden con las copias probadas: b8e9cb2b2adefa91c07636b2cced4b20eca8e011 y 76aa6879fd5933f95a82ae43313ae0799f859655. Sin cámara real ni modelo externo en pruebas DOM. CI no ejecuta todavía la suite DOM.
+- PR #1 Android y PR #3 criterios comunes están abiertos; no se fusionaron. El alcance de offline y la numeración 10 vs 12 gates requieren consenso; mantener los criterios existentes hasta acordarlo. No se marca ningún gate bilateral PASS por este cambio.
