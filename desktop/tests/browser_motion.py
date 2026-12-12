@@ -60,6 +60,13 @@ with sync_playwright() as w:
  p.click('#timedStart');p.click('#timedCancel');assert 'cancelada' in p.locator('#timedResult').inner_text();assert p.evaluate('timed===null');print('PASS timed cancellation')
  p.click('#timedStart');p.select_option('#tech','cross');assert p.evaluate('timed===null');assert p.locator('#timedStart').is_disabled();print('PASS technique change cancels timed attempt')
  p.evaluate("()=>{active=false;sourceKind=null;timedControls()}")
+ # Reference-free guard: real controller with synthetic face/shoulder/hand points.
+ p.select_option('#tech','guardia')
+ p.evaluate("""()=>{refs={};active=true;sourceKind='webcam';timedControls();window.guardInput=bad=>{const world=[],screen=[];for(const [i,x,y] of [[0,0,0],[11,-.2,.3],[12,.2,.3],[15,-.12,bad?.9:.1],[16,.12,.1]]){world[i]={x,y,z:0};screen[i]={x:.5+x*.5,y:.3+y*.5,visibility:1}}return {poseWorldLandmarks:world,poseLandmarks:screen}};window.guardAttempt=bad=>{clearInterval(timedInterval);const start=timed.start;frameGeneration=generation;frameEpoch=epoch;for(let i=0;i<20;i++){frameWallTime=start+i*250;results(guardInput(bad))}timedPulse(start+5000)}}""")
+ assert not p.locator('#timedStart').is_disabled();assert 'sin calibración' in p.locator('#timedHint').inner_text();p.click('#timedStart');p.evaluate('()=>guardAttempt(false)');assert 'ambas manos cumplieron' in p.locator('#timedResult').inner_text();assert 'criterios básicos' in p.locator('#history').inner_text();print('PASS basic guard without calibration')
+ p.click('#timedStart');p.evaluate('()=>guardAttempt(true)');assert 'Necesita ajustes' in p.locator('#timedResult').inner_text();assert 'mano izquierda' in p.locator('#timedCorrections').inner_text();print('PASS guard explains specific hand')
+ p.evaluate("""()=>{frameGeneration=generation;frameEpoch=epoch;results({})}""");assert 'Falta detectar: cara' in p.locator('#guardDiagnostic').inner_text();print('PASS guard visibility diagnostic')
+ p.evaluate("()=>{active=false;sourceKind=null;timedControls()}")
  # Simulate a stalled inference without a webcam or third-party model.
  p.evaluate("""()=>{active=true;sourceKind='video';lastFrame=-1;Object.defineProperties(video,{paused:{configurable:true,get:()=>false},readyState:{configurable:true,get:()=>2},currentTime:{configurable:true,get:()=>1}});pose={send:()=>new Promise(()=>{})};$('score').textContent='100';$('feedback').textContent='Old result';tick(generation)}""")
  p.wait_for_function("document.getElementById('score').textContent==='—'",timeout=2500);assert p.locator('#tracking').inner_text()=='Sin señal';print('PASS stalled inference clears obsolete result')
