@@ -32,6 +32,13 @@ with sync_playwright() as w:
   assert p.locator('#score').inner_text()=='—'
  print('PASS six exercise schematics, navigation and grading isolation')
  p.select_option('#tech','jab');assert p.locator('#guidePhase').inner_text().startswith('1/3');print('PASS changing technique resets guide phase')
+ # Verify real DOM display of current/reference differences and occlusion.
+ p.select_option('#mode','static');p.select_option('#tech','jab')
+ p.evaluate("()=>{current={...angles(0),codoI:120};renderMeasurements('jab',angles(0))}")
+ assert p.locator('#tracking').inner_text()=='6/6 ángulos requeridos visibles';assert '120° / ref. 90° (+30°)' in p.locator('#angles').inner_text();assert p.locator('#angles [data-state=different]').count()==1;print('PASS joint comparison and technique coverage')
+ p.evaluate("()=>{delete current.codoI;renderMeasurements('jab',angles(0))}")
+ assert p.locator('#tracking').inner_text().startswith('5/6');assert 'No visible' in p.locator('#angles').inner_text();assert 'ref.' not in p.locator('#angles').inner_text();print('PASS missing joint suppresses comparison deltas')
+ p.select_option('#tech','cross');assert p.locator('#angles').inner_text()=='';assert p.locator('#tracking').inner_text()=='Sin medición actual';print('PASS technique switch invalidates measurement display')
  # Simulate a stalled inference without a webcam or third-party model.
  p.evaluate("""()=>{active=true;sourceKind='video';lastFrame=-1;Object.defineProperties(video,{paused:{configurable:true,get:()=>false},readyState:{configurable:true,get:()=>2},currentTime:{configurable:true,get:()=>1}});pose={send:()=>new Promise(()=>{})};$('score').textContent='100';$('feedback').textContent='Old result';tick(generation)}""")
  p.wait_for_function("document.getElementById('score').textContent==='—'",timeout=2500);assert p.locator('#tracking').inner_text()=='Sin señal';print('PASS stalled inference clears obsolete result')
