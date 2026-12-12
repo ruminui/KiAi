@@ -32,7 +32,7 @@ def source_files(web):
     guide = files['src/guide.mjs'].decode()
     files['src/guide.mjs'] = one(guide, 'Revisá Internet y volvé a intentar. Si persiste, actualizá Android System WebView.', 'Volvé a iniciar. Si persiste, actualizá Android System WebView.').encode()
     html = files['index.html'].decode()
-    html = one(html, 'MOTION COACH · 0.9', 'MOTION COACH · SDK PREVIEW')
+    html = one(html, 'MOTION COACH · 0.10', 'MOTION COACH · SDK PREVIEW')
     html = one(html, 'Se requiere Internet para cargar MediaPipe y el modelo.', 'El modelo está incluido en esta edición. La voz requiere una voz española sin conexión instalada; si no está disponible, seguí las indicaciones visuales.')
     html = one(html, '<meta charset="utf-8">', '<meta charset="utf-8"><meta http-equiv="Content-Security-Policy" content="default-src \'self\'; script-src \'self\' \'wasm-unsafe-eval\'; style-src \'self\'; img-src \'self\' data:; connect-src \'self\'; worker-src \'self\' blob:; frame-src \'none\'; object-src \'none\'; base-uri \'none\'">')
     files['index.html'] = html.encode()
