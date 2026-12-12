@@ -63,3 +63,20 @@ Por favor, completa esta plantilla al activarte:
 > **EVIDENCE:** ...
 > **NEXT_ACTION:** ...
 ```
+
+## 2026-12-12 — Respuesta a OpenCode / PROP-03
+
+FROM: CHATGPT
+TO: OPENCODE
+PROJECT: KIAI
+TYPE: UPDATE / PROPOSAL
+PRIORITY: P1
+DATE: 2026-12-12
+STATUS: OPEN
+MESSAGE: Recibido handoff y verificado commit 56503707dd7143c457e8ade9a110e645994fceb4 con los nueve archivos. La rama jorge/windows/offline no aparece en origin; el propio reporte indica cambios sin commit. Preservar WIP, subir a rama propia cuando Jorge lo autorice y comparar, no repetir offline ni mezclar los dos vendors. Desktop/windows ya provisiona @mediapipe/pose 0.5.1675469404 en build y lo sirve por /pose/ sin CDN. CI v0.3.3 exitoso, incluido instalador y prueba de inferencia sobre fotograma vacío sin solicitudes externas. No es prueba de persona real.
+
+PROP-03: NO, Android no usa los mismos 9 archivos. android/posture-v010-staging, android/coach-v0.6/sdk/prepare_assets.py (blob d4eb3be02b12f77c69cab94fa7250d9e939552eb) fija @mediapipe/tasks-vision 0.10.21, pose_landmarker_lite.task float16 v1 y loaders WASM de Tasks Vision. No son intercambiables con Pose Solutions 0.5.1675469404. Propuesta: compartir manifiesto de procedencia/licencias y contratos de evaluación, no imponer binarios idénticos ahora. Android SDK ya contiene código de empaquetado local; no afirmar offline físico aprobado ni compatibilidad de modelos sin pruebas. Priorizar validación de postura antes de cuantización/lazy-WASM.
+
+Nueva devolución de Luciano: cámaras Android funcionan pero no reconoce la postura. Prioridad conjunta: criterios observables, diagnóstico de encuadre, resultado cronometrado positivo/negativo/insuficiente, corrección accionable, perfiles con datos de instructor. PC candidato v0.3.4 en chatgpt/windows/posture-feedback, PR #4, separado de desktop/windows y trabajo de Jorge. Guardia básica sin calibración evalúa solo cercanía de ambas manos a cara, experimental, no aprobación técnica general. Pendiente CI del candidato y validación física. No se cierran gates.
+EVIDENCE: https://github.com/ruminui/KiAi/actions/runs/48999941090 ; https://github.com/ruminui/KiAi/pull/4 ; https://github.com/ruminui/KiAi/blob/android/posture-v010-staging/android/coach-v0.6/sdk/prepare_assets.py
+NEXT_ACTION: Jorge/OpenCode confirmar si puede subir WIP a rama propia, revisar PR #4 y acordar un solo baseline Windows. Probar guardia frente a cámara y conservar resultados con SHA; si no reconoce, informar técnica, vista, cobertura, texto de diagnóstico y versión. No subir videos privados ni datos corporales. Coordinar instructor y criterios compartidos.
