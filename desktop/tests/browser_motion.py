@@ -24,4 +24,9 @@ with sync_playwright() as w:
  assert d.value.suggested_filename=='KiAi-movimientos.json';print('PASS export movements')
  p.locator('#importMotion').set_input_files({'name':'invalid.json','mimeType':'application/json','buffer':b'{}'});p.wait_for_function("document.getElementById('status').textContent.includes('inválido')");print('PASS invalid import rejected')
  p.select_option('#mode','motion');assert 'Referencia:' in p.locator('#motionRef').inner_text();p.click('#removeMotion');assert 'Sin referencia' in p.locator('#motionRef').inner_text();print('PASS reference removal')
+ # Simulate a stalled inference without a webcam or third-party model.
+ p.evaluate("""()=>{active=true;sourceKind='video';lastFrame=-1;Object.defineProperties(video,{paused:{configurable:true,get:()=>false},readyState:{configurable:true,get:()=>2},currentTime:{configurable:true,get:()=>1}});pose={send:()=>new Promise(()=>{})};$('score').textContent='100';$('feedback').textContent='Old result';tick(generation)}""")
+ p.wait_for_function("document.getElementById('score').textContent==='—'",timeout=2500);assert p.locator('#tracking').inner_text()=='Sin señal';print('PASS stalled inference clears obsolete result')
+ p.wait_for_function("document.getElementById('status').textContent.includes('Motor sin respuesta')",timeout=10000);assert p.evaluate('!active && !busy && pose===null');print('PASS stalled inference stops and invalidates engine')
+ assert p.evaluate("""async()=>{try{await deadline(new Promise(()=>{}),10,'timeout');return false}catch(e){return e.message==='timeout'}}""");print('PASS deadline rejects unresolved work')
  assert not errors,errors;print('PASS no uncaught JavaScript errors');b.close()
