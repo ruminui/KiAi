@@ -31,3 +31,8 @@ test('reject malformed history',()=>a.equal(E.validBackup({schema:2,references:{
 test('reject oversize history',()=>a.equal(E.validBackup({schema:2,references:{},history:Array(101).fill({})}),false));
 test('reject invalid score',()=>a.equal(E.validBackup({schema:2,references:{},history:[{date:0,tech:'guardia',frames:1,score:101,source:'video'}]}),false));
 test('prototype names are not techniques',()=>{a.equal(E.compare(all(90),all(90),'constructor').state,'reference');a.equal(E.complete(all(90),'__proto__'),false)});
+test('coverage counts only required joints',()=>{let m=E.jointRows(all(90),null,'jab');a.equal(m.visible,6);a.equal(m.total,6);a.equal(m.rows.length,6)});
+test('joint rows expose signed difference only with complete reference and tracking',()=>{let m=E.jointRows({...all(90),codoI:120,codoD:60},all(90),'jab');a.equal(m.rows[0].delta,30);a.equal(m.rows[1].delta,-30);a.equal(m.rows[0].state,'different');a.equal(m.rows[2].state,'near')});
+test('occlusion suppresses all comparison deltas',()=>{let m=E.jointRows({...all(90),codoI:NaN},all(90),'jab');a.equal(m.visible,5);a.equal(m.ready,false);a.equal(m.rows[0].state,'missing');a.ok(m.rows.every(r=>r.delta===null))});
+test('incomplete reference does not grade',()=>{let m=E.jointRows(all(90),{codoI:90},'jab');a.ok(m.rows.every(r=>r.delta===null&&r.target===null))});
+test('invalid techniques and out of range measurements fail closed',()=>{a.equal(E.jointRows(all(90),all(90),'__proto__').total,0);a.equal(E.jointRows({...all(90),codoI:181},all(90),'jab').visible,5)});
