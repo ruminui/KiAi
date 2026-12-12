@@ -7,7 +7,7 @@ if os.environ.get('GITHUB_ACTIONS')!='true' or os.name!='nt':
  raise RuntimeError('Run only on an ephemeral Windows GitHub Actions runner')
 root=Path(__file__).resolve().parents[1]
 installer=root/'dist'/'Instalar.exe'
-version='0.3.3'
+version='0.3.4'
 def ps(script,env=None):
  return subprocess.check_output(['powershell.exe','-NoProfile','-NonInteractive','-Command',script],env=env,text=True).strip()
 desktop=Path(ps("[Environment]::GetFolderPath('DesktopDirectory')"))
