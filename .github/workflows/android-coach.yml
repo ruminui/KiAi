@@ -1,0 +1,68 @@
+name: KIAI Android SDK preview
+on:
+  push:
+    branches: [android/coach-v06]
+    paths:
+      - 'android/coach-v0.6/**'
+      - '.github/workflows/android-coach.yml'
+  pull_request:
+    paths:
+      - 'android/coach-v0.6/**'
+      - '.github/workflows/android-coach.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: android-coach-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  sdk-preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: android/coach-v0.6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+      - name: Unit tests
+        run: |
+          node --test web/tests/*.test.mjs
+          python3 -m unittest discover -s sdk -p 'test_*.py' -v
+      - name: Prepare Android SDK and model assets
+        run: |
+          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          python3 sdk/prepare_assets.py
+          node --check sdk/generated-assets/src/app.mjs
+      - name: Build preview
+        run: gradle -p sdk --no-daemon :app:assembleDebug :app:lintDebug
+      - name: Verify and stage APK
+        shell: bash
+        run: |
+          mkdir -p delivery
+          cp sdk/app/build/outputs/apk/debug/app-debug.apk delivery/KIAI-SDK-Preview.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs delivery/KIAI-SDK-Preview.apk | tee delivery/signature.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging delivery/KIAI-SDK-Preview.apk > delivery/badging.txt
+          grep -F "package: name='com.kiai.coach.sdk'" delivery/badging.txt
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions delivery/KIAI-SDK-Preview.apk > delivery/permissions.txt
+          grep -F 'android.permission.CAMERA' delivery/permissions.txt
+          if grep -F 'android.permission.INTERNET' delivery/permissions.txt; then exit 1; fi
+          cp sdk/generated-assets/ASSET_SHA256.json delivery/
+          cp sdk/generated-assets/vendor/provenance.json delivery/
+          printf '%s\n' "$GITHUB_SHA" > delivery/source-commit.txt
+          (cd delivery && sha256sum KIAI-SDK-Preview.apk > SHA256SUMS)
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KIAI-Android-SDK-Preview
+          path: android/coach-v0.6/delivery/
+          if-no-files-found: error
+          retention-days: 7
