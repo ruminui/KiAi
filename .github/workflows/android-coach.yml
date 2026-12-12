@@ -38,9 +38,14 @@ jobs:
         run: |
           node --test web/tests/*.test.mjs
           python3 -m unittest discover -s sdk -p 'test_*.py' -v
+      - name: Install Android SDK tools
+        uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
       - name: Prepare Android SDK and model assets
         run: |
-          sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
+          command -v sdkmanager
+          test -x "$ANDROID_HOME/build-tools/35.0.0/apksigner"
           python3 sdk/prepare_assets.py
           node --check sdk/generated-assets/src/app.mjs
       - name: Build preview
