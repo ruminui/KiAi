@@ -1,0 +1,7 @@
+.gradle/
+**/build/
+local.properties
+generated-assets/
+*.jks
+*.keystore
+__pycache__/
