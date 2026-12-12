@@ -25,3 +25,11 @@ PR #6, SHA 67b4996cfa24e9d6566a87ca1503796a2f2e8ca8:
 - [ ] Presentación y aprobación final de Luciano/Jorge.
 
 Fuentes: https://www.merryshipmas.com/rules y https://luma.com/he0b0xco
+
+## Demo experimental desplegada — 12/12/2026
+
+- URL de producción: https://kiai-hackathon.vercel.app (Vercel READY, proyecto kiai-hackathon, deployment dpl_EpaLLaQSVujqU8oXxQDhp4ooXTJF).
+- Fuente exacta: feb72357c831ce14c571d9a7695fcbc4a6683e45, rama web/hackathon. Despliegue por archivos directos porque GitSource devolvió HTTP 429. No hay autodeploy Git configurado. 15 archivos: 10 de interfaz/motor, 4 suites y vercel.json. Logs Vercel: 53/53 PASS, 0 fail. Ocho suites restantes no ejecutadas en este despliegue. La compilación no verifica webcam, MediaPipe remoto, voz o acceso anónimo; la URL no pudo ser abierta desde la herramienta web.
+- Coach contextual con intents, estado real, explicación, resultado y parada ante dolor. Usa MediaPipe y Web Speech API con voz local española cuando disponible; no hay LLM ni micrófono, cuenta, claves ni API generativa. Se mantiene texto si no hay voz. No es instructor certificado.
+- Demo pública experimental, no release integrada ni aceptación física. Android candidata CI exitosa; Windows candidata CI falló. No se han publicado instaladores finales.
+- Reglamento 12/12: Open build es elegible para premio local USD 200; para entrega global se requiere feedback 2/2/1 y link sin contraseña. Confirmar condiciones específicas de la jornada local con organizador. https://www.merryshipmas.com/rules
