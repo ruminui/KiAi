@@ -15,3 +15,18 @@ body:not(.live) #stage video,body:not(.live) #stage canvas{display:none}
 #coachAnswer{max-height:360px;overflow:auto;display:flex;flex-direction:column;gap:9px;border-left:0;scroll-behavior:auto}.chat-message{max-width:94%;padding:10px 12px;border-radius:12px;background:#292b25;overflow-wrap:anywhere}.chat-message.user{align-self:flex-end;background:#57472c}.chat-message.assistant{align-self:flex-start}.chat-message strong{font-size:11px;color:#e2c17a}.chat-message p{margin:4px 0 0;white-space:pre-wrap;font-size:14px}.coach-model{border-top:1px solid #494638;margin:12px 0}.coach-model button{margin:8px 0}.coach-model p{margin:8px 0}.coach-input button:disabled{opacity:.55}
 
 .peer-intro{margin:14px 0;padding:16px;border:1px solid #494638;border-radius:16px;background:#20221e;color:#f5f2e8}.peer-intro h1{font-size:clamp(28px,7vw,40px);line-height:1.04;letter-spacing:-1px;margin:6px 0}.peer-intro h2{font-size:22px;margin:5px 0}.peer-intro p,.peer-intro li{font-size:14px;line-height:1.5}.peer-intro details{margin-top:12px}.peer-links{display:flex;gap:8px;flex-wrap:wrap}.peer-links a,.peer-intro details a{color:#e2c17a;border:1px solid #6f654d;border-radius:10px;padding:10px;text-decoration:none;display:inline-block}.peer-intro label{display:block;margin:10px 0 5px}.peer-intro textarea,.peer-intro select{display:block;width:100%;font:inherit;background:#141613;color:#fff;border:1px solid #777466;border-radius:10px;padding:10px;resize:vertical}.peer-intro form button{margin-top:10px}.peer-intro #peerReport{margin-top:10px}#peerStatus{margin-top:10px}.live .peer-intro:first-of-type{display:none}
+
+/* Home storyboard 2026-12-13 */
+.kiai-home{background:#191b18;border:1px solid #504939;border-radius:20px;padding:16px;margin:12px 0}
+.kiai-welcome{display:grid;grid-template-columns:100px 1fr;align-items:center;gap:12px;background:radial-gradient(ellipse at left,#3c3423,#20221d 65%);border-radius:15px;padding:12px}
+.kiai-welcome h1{font-size:clamp(22px,5.5vw,34px);line-height:1.1;margin:5px 0}
+.kiai-welcome p{margin:5px 0 10px;line-height:1.4}.kiai-welcome a{color:var(--gold);font-size:13px}
+.home-figure{color:var(--gold)}.home-figure svg{width:100%;display:block}
+.kiai-home h2{font-size:17px;margin:18px 0 9px}.avatar-grid,.discipline-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.kiai-home button{display:grid;justify-items:center;align-content:center;gap:4px;min-height:100px;padding:8px;background:#242620;border-color:#4a473b;text-align:center;color:var(--gold);cursor:pointer}
+.kiai-home button[aria-pressed=true]{border:2px solid var(--gold);background:#363022}
+.kiai-home button strong{color:var(--white);font-size:13px}.kiai-home button small{color:var(--muted);font-size:11px}
+.avatar-grid svg{height:74px;width:60px}.discipline-grid svg{height:49px;width:49px}
+#disciplineStatus{margin-top:10px;min-height:2.8em}#selectedCoach{margin:0 0 7px}.live .kiai-home,.live .kiai-peer-help{display:none}
+@media(min-width:480px){.discipline-grid{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:350px){.kiai-welcome{grid-template-columns:72px 1fr;padding:9px}.kiai-home{padding:11px}}
