@@ -23,3 +23,8 @@ Usar únicamente una compilación comprobada en el dispositivo de presentación.
 ## English pitch
 
 KiAi is an experimental camera-based martial arts practice assistant. It estimates body landmarks and compares movement angles with a reference to provide understandable feedback. The goal is an accessible guided practice experience on Android and Windows, complementing rather than replacing human instructors.
+
+
+## Demo alternativa sin cámara (experimental)
+
+[Descargar HTML y abrir localmente](demo-synthetic-offline.html). Comparación geométrica con datos sintéticos, control por teclado, diferencia angular explicable y feedback efímero. No utiliza cámara, servicios externos, datos personales ni almacenamiento. No sustituye la demostración real ni valida MediaPipe, Android o Windows. 10/10 casos sintéticos de la función angular comprobados en el entorno JavaScript de herramientas, no pruebas de navegador/dispositivo. Pendiente: revisar en navegador móvil, escritorio, lector de pantalla y modo avión antes de desplegar; coordinar con los titulares de KiAi.
