@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>KiAi — Demo sin cámara</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#141414;color:#f8f8f8;font:1rem/1.6 system-ui,sans-serif}main{max-width:680px;margin:auto;padding:24px 18px}h1{line-height:1.1;color:#f7cf79}section{background:#202020;border:1px solid #777;border-radius:14px;padding:18px;margin:18px 0}label{display:block;font-weight:700}input[type=range]{width:100%;min-height:44px;accent-color:#f7cf79}button{padding:12px 18px;min-height:44px;background:#f7cf79;color:#181818;font:inherit;font-weight:700;border:0;border-radius:8px;cursor:pointer}button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:5px}svg{width:100%;max-height:240px;background:#141414;border-radius:10px}p{margin:8px 0}small{color:#e4e4e4}.ref{stroke:#f7cf79;stroke-dasharray:6 5}.sample{stroke:#fff}svg line{stroke-width:5;stroke-linecap:round}svg text{fill:#fff;font-size:12px}
+</style></head><body><main>
+<p>KiAi · DEMO SINTÉTICA · SIN CÁMARA</p><h1>Entendé cómo se comparan los movimientos</h1>
+<p>Probá una comparación geométrica de ejemplo, sin instalar nada, sin conexión, sin permisos y sin grabaciones.</p>
+<section aria-labelledby="step"><h2 id="step">1. Compará dos ángulos</h2><p>Referencia de ejemplo: 90°. No representa una técnica marcial ni una indicación de entrenamiento.</p>
+<svg viewBox="0 0 300 210" role="img" aria-labelledby="diagram-title"><title id="diagram-title">Dos líneas móviles comparan un ángulo de referencia con un ángulo simulado</title><line x1="150" y1="115" x2="245" y2="115" class="sample"/><line x1="150" y1="115" x2="150" y2="20" class="ref"/><line id="arm" x1="150" y1="115" x2="175" y2="23" class="sample"/><circle cx="150" cy="115" r="6" fill="#fff"/><text x="12" y="184">Dorado punteado: referencia</text><text x="12" y="201">Blanco continuo: simulación</text></svg>
+<label for="angle">Ángulo simulado: <output id="value" for="angle">75°</output></label><input id="angle" type="range" min="0" max="180" step="1" value="75">
+<button id="reset" type="button">Restablecer ejemplo</button></section>
+<section><h2>2. Interpretá la devolución</h2><p id="result" role="status" aria-live="polite">Diferencia absoluta: 15°.</p><p>Una diferencia de ángulos no determina la calidad de una técnica, la fuerza ni el riesgo de lesión.</p></section>
+<section><h2>3. Contanos si se entiende</h2><label><input type="radio" name="feedback" value="claro"> Se entiende</label><label><input type="radio" name="feedback" value="confuso"> Necesita una explicación mejor</label><button id="feedback" type="button">Confirmar respuesta local</button><p id="feedback-status" role="status">No se guarda ni envía ninguna respuesta.</p></section>
+<noscript>Activá JavaScript para usar la simulación. No se requieren servicios externos.</noscript><small>Prototipo independiente del motor MediaPipe y de los instaladores. No es prueba de cámara, seguimiento ni exactitud deportiva.</small>
+</main><script>
+function compareAngle(reference, sample) {
+ if(!Number.isFinite(reference)||!Number.isFinite(sample)||reference<0||reference>180||sample<0||sample>180)return null;
+ return {delta:sample-reference,distance:Math.abs(sample-reference)};
+}
+const angle=document.getElementById("angle"),value=document.getElementById("value"),result=document.getElementById("result"),arm=document.getElementById("arm");
+function render(){const sample=Number(angle.value),comparison=compareAngle(90,sample);if(!comparison){result.textContent="Dato simulado inválido.";return;}value.textContent=sample+"°";const rad=sample*Math.PI/180;arm.setAttribute("x2",String(150+95*Math.cos(rad)));arm.setAttribute("y2",String(115-95*Math.sin(rad)));result.textContent="Diferencia absoluta: "+comparison.distance+"°. "+(comparison.delta===0?"Ambos ángulos coinciden en este ejemplo.":comparison.delta>0?"El ángulo simulado es mayor que la referencia.":"El ángulo simulado es menor que la referencia.");}
+angle.addEventListener("input",render);document.getElementById("reset").addEventListener("click",()=>{angle.value="75";render();angle.focus();});document.getElementById("feedback").addEventListener("click",()=>{const selected=document.querySelector('input[name="feedback"]:checked');document.getElementById("feedback-status").textContent=selected?"Respuesta recibida solo en esta pantalla. No se guarda ni se envía.":"Elegí una respuesta antes de confirmar.";});render();
+</script></body></html>
