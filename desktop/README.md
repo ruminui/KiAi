@@ -22,7 +22,7 @@ Importados y verificados por hash Git contra el paquete original:
 ## Checkpoint 2026-12-12 — v0.3.1 desarrollo
 
 - Restaurados los seis archivos de la app web, el servidor/instalador Go, go.mod, dos suites JS, pruebas Go y prueba DOM con datos sintéticos.
-- Nueva guía de seis ejercicios con instrucciones adaptadas al modo estático o movimiento. No constituye demostración de experto ni referencia marcial validada. Limpieza de ángulos anteriores al cambiar técnica.
+- Nueva guía de seis ejercicios con instrucciones adaptadas al modo estático o movimiento. No constituye demostración de experto ni referencia marcial validada. Limpieza de ángeles anteriores al cambiar técnica.
 - En Linux: 59/59 pruebas Node, 2/2 pruebas Go, 12/12 comprobaciones DOM Chromium con datos sintéticos; compilación cruzada Windows x64 exitosa. Los seis archivos web, go.mod y tres archivos de pruebas JS/DOM coinciden byte a byte por hash Git con la copia probada. Los archivos Go remotos fueron transcritos con distinto formato y su CI aún debe confirmarse.
 - Workflow Windows: .github/workflows/desktop.yml; comprobar ejecución y artefactos antes de considerar el build remoto válido.
 
@@ -37,7 +37,7 @@ go build -trimpath -o KiAi.exe .
 Copy-Item KiAi.exe Instalar.exe
 ```
 
-En Windows: ejecutar KiAi.exe para modo portable, o Instalar.exe para instalación por usuario. Cerrar versiones anteriores si ocupan el puerto 18743. Se requiere conexión para descargar MediaPipe; cámara y correcciones reales, instalación, firma, validación marcial, referencias demostrativas aprobadas y compatibilidad Android pendientes. No se subieron binarios de la copia local ni se creó release. Los videos no se deben publicar.
+En Windows: ejecutar KiAi.exe para modo portable, o Instalar.exe para instalación por usuario. Cerrar versiones anteriores si ocupan el puerto 18743. El motor MediaPipe se incluye localmente; cámara y correcciones reales, instalación, firma, validación marcial, referencias demostrativas aprobadas y compatibilidad Android pendientes. No se subieron binarios de la copia local ni se creó release. Los videos no se deben publicar.
 
 ## Checkpoint — control de bloqueo de visión
 
