@@ -1,0 +1,37 @@
+KiAi — Camera-based martial arts practice assistant
+Copyright 2026 DJ Scihacker, Luciano, KiAi Contributors
+
+This product includes software developed by the KiAi project
+(https://github.com/ruminui/KiAi).
+
+---
+
+Third-party components and attributions:
+
+1. MediaPipe (Google LLC)
+   - Repository: https://github.com/google/mediapipe
+   - License: Apache License 2.0
+   - Used for: Pose estimation, body tracking, hand detection
+   - Files: desktop/app/vendor/pose_landmark_full.tflite, pose.js, WASM binaries
+
+2. uAgents SDK (Fetch.ai)
+   - Repository: https://github.com/fetchai/uAgents
+   - License: Apache License 2.0
+   - Used for: Agentverse uAgent implementation (agentverse/kiai_agent.py)
+
+3. httpx (Encode OSS)
+   - Repository: https://github.com/encode/httpx
+   - License: BSD 3-Clause
+   - Used for: HTTP client in agentverse components
+
+4. MediaPipe Tasks (Google LLC)
+   - Repository: https://github.com/google/mediapipe
+   - License: Apache License 2.0
+   - Used for: Reference acquisition script (scripts/acquire_reference.py)
+
+---
+
+KiAi branding ("KiAi", logo, "Tu movimiento, tu progreso") is trademarked.
+See TRADEMARK.md for usage guidelines.
+
+For license terms, see LICENSE (Apache-2.0).

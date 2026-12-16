@@ -1,3 +1,6 @@
+# SPDX-License-Identifier: Apache-2.0
+# Copyright 2026 DJ Scihacker, Luciano, KiAi Contributors
+
 #!/usr/bin/env python3
 """
 Fetch.ai Users Ping — Client-side Telemetry
