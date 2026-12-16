@@ -11,8 +11,19 @@
 ![Status](https://img.shields.io/badge/status-experimental-D6AB59?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-in_development-333333?style=flat-square)
 ![Windows](https://img.shields.io/badge/Windows-in_development-333333?style=flat-square)
+![License](https://img.shields.io/badge/license-Apache--2.0-D6AB59?style=flat-square)
 
 [Android](https://github.com/ruminui/KiAi/tree/android/coach-v06) · [Windows](https://github.com/ruminui/KiAi/tree/desktop/windows) · [Demo](docs/DEMO.md) · [Project status](docs/PROJECT_STATUS.md) · [Contributing](CONTRIBUTING.md)
+
+---
+
+## Apoya el proyecto
+
+Si KiAi te resulta útil, considera apoyarnos con un cafecito ☕
+
+[![Buy Me a Coffee](https://img.shields.io/badge/Buy_Me_a_Coffee-FFDD00?style=for-the-badge&logo=buy-me-a-coffee&logoColor=black)](https://buymeacoffee.com/kiai)
+[![Cafecito](https://img.shields.io/badge/Cafecito-FF6B35?style=for-the-badge&logo=cafecito&logoColor=white)](https://cafecito.app/kiai)
+[![MercadoPago](https://img.shields.io/badge/MercadoPago-009EE3?style=for-the-badge&logo=mercadopago&logoColor=white)](https://mpago.la/kiai)
 
 </div>
 
@@ -84,7 +95,7 @@ KiAi is an experimental martial arts practice assistant using camera-based pose 
 
 Practicar lentamente, sin contacto y con espacio libre. La similitud angular no certifica una técnica ni evalúa lesiones, fuerza o impacto. No incorporar grabaciones privadas, credenciales ni recursos sin autorización. Los datos científicos están catalogados; su inclusión y validación requieren revisión de licencias y metodología.
 
-Repositorio público de un proyecto independiente. La licencia de distribución del proyecto está pendiente de acuerdo entre sus titulares.
+Repositorio público de un proyecto independiente. Licenciado bajo **Apache-2.0** — ver [LICENSE](LICENSE).
 
 ---
 
