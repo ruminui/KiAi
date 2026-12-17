@@ -17,7 +17,7 @@ function clearFrame(){updateTechniqueProgress($('tech').value,null);if(window.sp
 function stop(){U.finish();generation++;active=false;sourceKind=null;mirror();$('timeline').hidden=true;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.pause();video.srcObject=null;video.removeAttribute('src');video.load();if(url)URL.revokeObjectURL(url);url=null;finish();clearFrame();$('empty').hidden=false;$('stop').disabled=true;$('pause').disabled=true;$('pause').textContent='Pausar';$('status').textContent='Sesión detenida';if(window.speechSynthesis)speechSynthesis.cancel()}
 function deadline(task,ms,message){let timer;return Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})]).finally(()=>clearTimeout(timer))}
 async function model(){if(pose)return pose;if(loading)return loading;loading=(async()=>{if(!window.Pose){await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src=VENDOR+'pose.js';let timer=setTimeout(()=>{s.remove();reject(new Error('Tiempo de carga agotado'))},25000);s.onload=()=>{clearTimeout(timer);resolve()};s.onerror=()=>{clearTimeout(timer);s.remove();reject(new Error('No se pudo cargar MediaPipe'))};document.head.append(s)})}let p=new Pose({locateFile:f=>VENDOR+f});p.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.65,minTrackingConfidence:.65});p.onResults(r=>{if(pose===p)results(r)});await deadline(Promise.resolve().then(()=>p.initialize()),25000,'El motor no terminó de inicializarse');pose=p;return p})();try{return await loading}finally{loading=null}}
-function draw(points){ctx.clearRect(0,0,canvas.width,canvas.height);if(!points)return;ctx.strokeStyle='#e4bd6b';ctx.fillStyle='#fff3d7';ctx.lineWidth=3;const ok=i=>points[i]&&points[i].visibility>=.65;for(const [a,b] of EDGES){if(!ok(a)||!ok(b))continue;ctx.beginPath();ctx.moveTo(points[a].x*canvas.width,points[a].y*canvas.height);ctx.lineTo(points[b].x*canvas.width,points[b].y*canvas.height);ctx.stroke()}for(let i=0;i<points.length;i++){if(!ok(i))continue;ctx.beginPath();ctx.arc(points[i].x*canvas.width,points[i].y*canvas.height,4,0,Math.PI*2);ctx.fill()}}
+function draw(points){ctx.clearRect(0,0,canvas.width,canvas.height);if(!points)return;ctx.strokeStyle='#e4bd6b';ctx.fillStyle='#fff3d7';ctx.lineWidth=3;const ok=i=>{const p=points[i];return !!p&&Number.isFinite(p.visibility)&&p.visibility>=.65&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&p.x>=0&&p.x<=1&&p.y>=0&&p.y<=1;};for(const [a,b] of EDGES){if(!ok(a)||!ok(b))continue;ctx.beginPath();ctx.moveTo(points[a].x*canvas.width,points[a].y*canvas.height);ctx.lineTo(points[b].x*canvas.width,points[b].y*canvas.height);ctx.stroke()}for(let i=0;i<points.length;i++){if(!ok(i))continue;ctx.beginPath();ctx.arc(points[i].x*canvas.width,points[i].y*canvas.height,4,0,Math.PI*2);ctx.fill()}}
 let frameGeneration=-1,frameEpoch=0,epoch=0,frameTime=0;
 function renderMeasurements(tech,ref=null){
  const model=E.jointRows(current,ref,tech,Number($('tolerance').value));
@@ -95,7 +95,7 @@ $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.fi
   const originalDraw = draw;
   draw = function(points) {
     originalDraw.call(this, points);
-    if (points && active) {
+    if (active && E.complete(current,$('tech').value)) {
       const viewport = $('viewport');
       if (viewport && !viewport.classList.contains('keypoint-detected')) {
         // Trigger flash animation
