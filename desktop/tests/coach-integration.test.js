@@ -97,6 +97,9 @@ test('coach corrections survive reload and clearing persists locally',()=>{
   const reopened=makeHarness(storage);
   assert.equal(reopened.run('CoachIA.getHistorial().length'),1);
   assert.equal(reopened.run('CoachIA.getHistorial()[0].score'),70);
+  assert.equal(reopened.run('CoachIA.getHistorial()[0].timestamp'),h.run('CoachIA.getHistorial()[0].timestamp'));
+  reopened.run("CoachIA.importarDatos({historialFeedback:[{tecnica:'guardia',feedback:'Diferencia',correcciones:['Codo'],timestamp:1234}]})");
+  assert.equal(reopened.run('CoachIA.getHistorial()[0].timestamp'),1234);
   reopened.nodes.get('coach-ia-clear').onclick();
   assert.equal(makeHarness(storage).run('CoachIA.getHistorial().length'),0);
 });
