@@ -175,8 +175,13 @@ analyzeBtn.onclick=async()=>{
 };
 $('coach-ia-clear').onclick=()=>{
   if(!confirm('¿Borrar las correcciones guardadas del entrenador?'))return;
+  const previous=CoachIA.exportarDatos();
   CoachIA.limpiarHistorial();
-  persistCoachHistory();
+  if(!persistCoachHistory()){
+    CoachIA.importarDatos(previous);
+    $('status').textContent='No se pudo borrar el historial del entrenador. Se conserva la copia anterior.';
+    return;
+  }
   renderizarListaFeedbackCoachIA();
   analysisDiv.style.display='none';
 };
