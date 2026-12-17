@@ -88,22 +88,14 @@ $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.fi
     }
   }
 
-  // Incrementar streak cuando se completa una sesión válida
-  const originalFinish2 = finish;
-  finish = function() {
-    if (session && session.frames > 0 && session.score !== null && session.score >= 70) {
-      incrementStreak();
-    }
-    return originalFinish2.apply(this, arguments);
-  };
-
-  // Actualizar barra de progreso basada en el score actual
+  // Streak se maneja en el finish unificado (ver Coach IA section)
+  // Actualizar barra de progreso basada en el score actual de E.compare
   const originalResults2 = results;
   results = function(r) {
     originalResults2.call(this, r);
     
-    // Actualizar barra de progreso de técnica
-    if (active && r && r.score !== null && r.score !== undefined) {
+    // Actualizar barra de progreso de técnica con score REAL de E.compare
+    if (active && typeof r.score === 'number') {
       const tech = $('tech').value;
       updateTechniqueProgress(tech, r.score);
     }
@@ -123,108 +115,57 @@ $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.fi
     }
   };
 
-// ─── Coach IA Integration ───────────────────────────────────────────────────
+// ─── Coach IA Integration (100% LOCAL) ────────────────────────────────────────
 const CoachIA = window.CoachIA;
 
-// Inicializar Coach IA
-CoachIA.inicializar({ modo: 'ollama' });
+// Inicializar Coach IA (solo modo local)
+CoachIA.inicializar({ modo: 'local' });
 
-// Callback para actualizar UI cuando cambia el modo
-CoachIA.onModoChange = (modo) => {
-  actualizarUIModoCoachIA(modo);
-};
-
-// Elementos del Coach IA
-const coachIAPanel = $('coach-ia-panel');
+// Elementos del Coach IA (sin API key, sin selector de modo)
 const coachIAStatus = $('coach-ia-status');
 const coachIAStatusText = $('coach-ia-status-text');
-const coachIAModeSelect = $('coach-ia-mode');
-const coachIAAPIKeyInput = $('nebius-api-key-input');
-const coachIAAPIKey = $('nebius-api-key');
-const coachIASetAPIKeyBtn = $('coach-ia-set-api-key');
 const coachIAAnalyzeBtn = $('coach-ia-analyze');
 const coachIAClearBtn = $('coach-ia-clear');
-const coachIATemasDiv = $('coach-ia-temas');
-const coachIAResumenDiv = $('coach-ia-resumen');
 const coachIAAnalysisDiv = $('coach-ia-analysis');
-const coachIAAnalysisMode = $('analysis-mode');
 const coachIAAnalysisTime = $('analysis-time');
 const coachIAAnalysisCount = $('analysis-feedback-count');
-const coachIATemasDivEl = $('coach-ia-temas');
-const coachIAResumenDivEl = $('coach-ia-resumen');
-const coachIAAnalysisModeEl = $('analysis-mode');
-const coachIAAnalysisTimeEl = $('analysis-time');
-const coachIAAnalysisCountEl = $('analysis-feedback-count');
-const coachIAAPIKeyInputEl = $('nebius-api-key-input');
-const coachIAAPIKeyEl = $('nebius-api-key');
-const coachIASetAPIKeyBtnEl = $('coach-ia-set-api-key');
-const coachIAAnalyzeBtnEl = $('coach-ia-analyze');
-const coachIAClearBtnEl = $('coach-ia-clear');
-const coachIAStatusEl = $('coach-ia-status');
-const coachIAStatusTextEl = $('coach-ia-status-text');
-const coachIAModeSelectEl = $('coach-ia-mode');
-const coachIAAPIKeyInputContainer = $('nebius-api-key-input');
 
-// Inicializar Coach IA
-CoachIA.inicializar({ modo: 'ollama' });
-
-// Callback para cambio de modo
-CoachIA.onModoChange = (modo) => {
-  actualizarUIModoCoachIA(modo);
-};
+// Inicializar UI (solo modo local)
+function actualizarUIModoCoachIA() {
+  coachIAStatus.className = 'coach-ia-status local';
+  coachIAStatusText.textContent = 'Modo Local (Offline, $0) — Listo';
+}
 
 // Inicializar UI
-actualizarUIModoCoachIA('ollama');
+actualizarUIModoCoachIA();
 
 // Event listeners Coach IA
-coachIAModeSelectEl.onchange = (e) => {
-  CoachIA.setModo(e.target.value);
-};
-
-coachIASetAPIKeyBtnEl.onclick = () => {
-  const key = coachIAAPIKeyEl.value.trim();
-  if (key) {
-    CoachIA.setNebiusApiKey(key);
-    $('status').textContent = 'Nebius API Key guardada';
-    actualizarUIModoCoachIA('nebius');
-  }
-};
-
-coachIAAnalyzeBtnEl.onclick = async () => {
-  coachIAAnalyzeBtnEl.disabled = true;
-  coachIAAnalyzeBtnEl.innerHTML = '<span class="coach-ia-spinner"></span> Analizando...';
+$('coach-ia-analyze').onclick = async () => {
+  const btn = $('coach-ia-analyze');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="coach-ia-spinner"></span> Analizando...';
   
   try {
     const resultado = await CoachIA.analizar();
     renderizarAnalisisCoachIA(resultado);
-    $('status').textContent = `Análisis completado en ${resultado.tiempoMs}ms (${CoachIA.getModo()})`;
+    $('status').textContent = `Análisis local completado en ${resultado.tiempoMs}ms`;
   } catch (e) {
     console.error('[CoachIA] Error:', e);
     $('status').textContent = 'Error en análisis: ' + e.message;
   } finally {
-    coachIAAnalyzeBtnEl.disabled = false;
-    coachIAAnalyzeBtnEl.innerHTML = '🔍 Analizar y Priorizar';
+    btn.disabled = false;
+    btn.innerHTML = '🔍 Analizar y Priorizar';
   }
 };
 
-coachIAClearBtnEl.onclick = () => {
+$('coach-ia-clear').onclick = () => {
   CoachIA.limpiarHistorial();
   renderizarListaFeedbackCoachIA();
-  coachIAAnalysisDiv.style.display = 'none';
+  $('coach-ia-analysis').style.display = 'none';
   $('status').textContent = 'Historial de Coach IA limpiado';
 };
 
 // Funciones de renderizado Coach IA
-function actualizarUIModoCoachIA(modo) {
-  const esNebius = modo === 'nebius';
-  coachIAStatusEl.className = 'coach-ia-status ' + (modo === 'nebius' ? 'nebius' : 'ollama');
-  coachIAStatusTextEl.textContent = modo === 'nebius' 
-    ? 'Modo Nebius (Cloud) — ' + (CoachIA.nebiusDisponible() ? 'Conectado' : 'Sin API Key')
-    : 'Modo Ollama (Offline, $0) — Listo';
-  coachIAAPIKeyInputContainer.style.display = modo === 'nebius' ? 'flex' : 'none';
-  coachIAModeSelectEl.value = modo;
-}
-
 function renderizarListaFeedbackCoachIA() {
   const historial = CoachIA.getHistorial();
   const lista = $('coach-ia-feedback-list');
@@ -245,7 +186,6 @@ function renderizarListaFeedbackCoachIA() {
         <span>${fb.tecnica}</span>
         <span>${fb.modo}</span>
         <span>${new Date(fb.timestamp).toLocaleTimeString()}</span>
-        ${fb.simulado ? '<span class="coach-ia-simulated-badge">Simulado</span>' : ''}
       </div>
       <div class="feedback-text">${fb.feedback}</div>
     </div>
@@ -258,9 +198,8 @@ function renderizarAnalisisCoachIA(resultado) {
   const analysisDiv = $('coach-ia-analysis');
   analysisDiv.style.display = 'block';
   
-  $('analysis-mode').textContent = `Modo: ${resultado.modo} ${resultado.simulado ? '(simulado)' : ''}`;
   $('analysis-time').textContent = `Tiempo: ${resultado.tiempoMs}ms`;
-  $('analysis-feedback-count').textContent = `Feedback: ${resultado.totalFeedback || resultado.feedbackCount || 0}`;
+  $('analysis-feedback-count').textContent = `Feedback: ${resultado.totalFeedback || 0}`;
 
   const temasDiv = $('coach-ia-temas');
   const resumenDiv = $('coach-ia-resumen');
@@ -293,22 +232,15 @@ function renderizarAnalisisCoachIA(resultado) {
   } else {
     $('coach-ia-resumen').style.display = 'none';
   }
-
-  if (resultado.simulado) {
-    const badge = document.createElement('span');
-    badge.className = 'coach-ia-simulated-badge';
-    badge.textContent = 'Resultado Simulado (Local)';
-    temasDiv.insertAdjacentElement('afterbegin', badge);
-  }
 }
 
-// Función para agregar feedback automáticamente desde las sesiones
-function agregarFeedbackDesdeSesion(tech, modo, feedback, correcciones, score) {
+// Función para agregar feedback automáticamente desde las sesiones (usa E.compare real)
+function agregarFeedbackDesdeSesion(tech, feedback, correcciones, score) {
   if (!feedback || !feedback.trim()) return;
   
   CoachIA.agregarFeedback({
     tecnica: tech,
-    modo: modo,
+    modo: 'local',
     feedback: feedback,
     correcciones: Array.isArray(correcciones) ? correcciones : [correcciones].filter(Boolean),
     score: score,
@@ -320,43 +252,38 @@ function agregarFeedbackDesdeSesion(tech, modo, feedback, correcciones, score) {
   if (lista) renderizarListaFeedbackCoachIA();
 }
 
-// Interceptar resultados de sesión para alimentar Coach IA
+// Interceptar finish para agregar feedback de sesión completa (score real de E.compare)
 const originalFinish = finish;
 finish = function() {
   if (session && session.frames > 0) {
     const tech = session.tech;
-    const modo = $('mode').value;
+    // Score REAL calculado por E.compare (promedio de scores por frame)
     const score = session.frames ? Math.round(session.sum / session.frames) : null;
     
-    // Generar feedback basado en los issues detectados
-    const issues = [];
-    let lastResult = null;
-    // Buscar el último resultado de comparación
-    // Esto es una aproximación - en la práctica se guardaría el último resultado
-    const feedback = `Sesión de ${tech} (${modo}) - Score promedio: ${score}`;
-    const correcciones = [];
-    
-    // Agregar al Coach IA
-    agregarFeedbackDesdeSesion(tech, modo, feedback, correcciones, score);
+    if (score !== null && score >= 0) {
+      const feedback = `Sesión de ${tech} — Score promedio: ${score}`;
+      const correcciones = [];
+      agregarFeedbackDesdeSesion(tech, feedback, correcciones, score);
+    }
   }
   return originalFinish.apply(this, arguments);
 };
 
-// Interceptar results para capturar issues
+// Interceptar results para capturar issues REALES de E.compare
 const originalResults = results;
 results = function(r) {
   originalResults.call(this, r);
   
-  // Capturar issues para Coach IA
+  // Capturar issues REALES de E.compare para Coach IA
   if (active && r && r.issues && r.issues.length > 0) {
     const tech = $('tech').value;
-    const modo = $('mode').value;
-    const score = $('score').textContent;
+    // Score REAL del último E.compare
+    const score = typeof r.score === 'number' ? r.score : null;
     
     r.issues.forEach(issue => {
       const feedback = `${tech}: ${E.LABELS[issue.key]} diferencia de ${Math.round(Math.abs(issue.delta))}°`;
       const correccion = `Revisá ${E.LABELS[issue.key]}: diferencia de ${Math.round(Math.abs(issue.delta))}°`;
-      agregarFeedbackDesdeSesion(tech, modo, feedback, [correccion], score);
+      agregarFeedbackDesdeSesion(tech, feedback, [correccion], score);
     });
   }
 };

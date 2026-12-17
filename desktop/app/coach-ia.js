@@ -1,6 +1,6 @@
 /**
  * Coach IA Panel — Agrupa feedback de sesiones por tema y genera lista priorizada de correcciones.
- * Soporta modo Ollama (offline, $0) por defecto y modo Nebius (cloud) opcional.
+ * 100% LOCAL (offline, $0) — Sin llamadas externas, sin API keys, sin modelos remotos.
  * 
  * @module CoachIA
  */
@@ -9,10 +9,7 @@
 'use strict';
 
 // ─── Configuración ─────────────────────────────────────────────────────────
-const NEBIUS_API_URL = 'https://api.tokenfactory.nebius.com/v1/chat/completions';
-const NEBIUS_MODEL_ID = 'meta-llama/Meta-Llama-3.1-70B-Instruct'; // Modelo por defecto
-
-// Prompt del sistema para el Coach IA
+// Prompt del sistema para el Coach IA (solo referencia documental)
 const SYSTEM_PROMPT = `Sos Coach IA de KiAi. Analizás feedback de sesiones de boxeo (jab, cross, guardia, etc.) 
 y generás una lista PRIORIZADA de correcciones agrupadas por tema.
 
@@ -22,8 +19,8 @@ REGLAS ESTRICTAS:
 3. Formato de salida: JSON válido con estructura {tema: {frecuencia, severidad, correcciones: [], prioridad}}.
 4. Máximo 5 temas en la lista final.
 5. Correcciones: accionables, específicas, < 20 palabras cada una.
-5. NO inventes datos. Usá SOLO el feedback proporcionado.
-6. Si no hay feedback suficiente, devolvé {temas: [], mensaje: "Insuficiente feedback"}.
+6. NO inventes datos. Usá SOLO el feedback proporcionado.
+7. Si no hay feedback suficiente, devolvé {temas: [], mensaje: "Insuficiente feedback"}.
 
 EJEMPLO SALIDA:
 {
@@ -36,11 +33,10 @@ EJEMPLO SALIDA:
 
 // ─── Estado del módulo ─────────────────────────────────────────────────────
 let coachIAState = {
-  modo: 'ollama', // 'ollama' (offline, $0) | 'nebius' (cloud)
-  nebiusApiKey: null,
+  // MODO FIJO: 'local' (offline, $0). No hay modo nebius/externo.
+  modo: 'local',
   historialFeedback: [],
-  ultimaAnalisis: null,
-  modoNebiusActivo: false
+  ultimaAnalisis: null
 };
 
 // ─── Utilidades ────────────────────────────────────────────────────────────
@@ -49,45 +45,16 @@ function generarId() { return 'fb_' + now() + '_' + Math.random().toString(36).s
 
 // ─── API Pública ───────────────────────────────────────────────────────────
 const CoachIA = {
-  // Inicializar el Coach IA
+  // Inicializar el Coach IA (solo modo local)
   inicializar(config = {}) {
-    if (config.modo) coachIAState.modo = config.modo;
-    if (config.nebiusApiKey) coachIAState.nebiusApiKey = config.nebiusApiKey;
-    coachIAState.modoNebiusActivo = (coachIAState.modo === 'nebius');
-    console.log('[CoachIA] Inicializado en modo:', coachIAState.modo);
+    coachIAState.modo = 'local';
+    console.log('[CoachIA] Inicializado en modo LOCAL (offline, $0)');
     return this;
   },
 
-  // Cambiar modo (ollama/nebius)
-  setModo(modo) {
-    if (!['ollama', 'nebius'].includes(modo)) {
-      throw new Error('Modo inválido: debe ser "ollama" o "nebius"');
-    }
-    coachIAState.modo = modo;
-    coachIAState.modoNebiusActivo = (modo === 'nebius');
-    console.log('[CoachIA] Modo cambiado a:', modo);
-    this.notificarCambioModo();
-    return this;
-  },
-
-  // Obtener modo actual
+  // Modo siempre local
   getModo() {
-    return coachIAState.modo;
-  },
-
-  // Verificar si modo Nebius está disponible
-  nebiusDisponible() {
-    return coachIAState.modoNebiusActivo && coachIAState.nebiusApiKey;
-  },
-
-  // Configurar API key de Nebius
-  setNebiusApiKey(apiKey) {
-    coachIAState.nebiusApiKey = apiKey;
-    coachIAState.modoNebiusActivo = true;
-    coachIAState.modo = 'nebius';
-    console.log('[CoachIA] Nebius API Key configurada');
-    this.notificarCambioModo();
-    return this;
+    return 'local';
   },
 
   // Agregar feedback de una sesión
@@ -122,54 +89,36 @@ const CoachIA = {
     console.log('[CoachIA] Historial limpiado');
   },
 
-  // Analizar feedback y generar lista priorizada
+  // Analizar feedback y generar lista priorizada (100% LOCAL)
   async analizar() {
     if (coachIAState.historialFeedback.length === 0) {
       return { 
         temas: [], 
         mensaje: 'Insuficiente feedback para analizar',
-        modo: coachIAState.modo,
+        modo: 'local',
         timestamp: now()
       };
     }
 
     const inicio = performance.now();
-    let resultado;
-
-    try {
-      if (coachIAState.modo === 'nebius' && coachIAState.nebiusApiKey) {
-        resultado = await this._analizarConNebius();
-      } else {
-        resultado = this._analizarLocal();
-      }
-    } catch (error) {
-      console.error('[CoachIA] Error en análisis:', error);
-      // Fallback a análisis local
-      resultado = this._analizarLocal();
-    }
-
+    const resultado = this._analizarLocal();
     const tiempoMs = Math.round(performance.now() - inicio);
     resultado.tiempoMs = tiempoMs;
-    resultado.modo = coachIAState.modo;
+    resultado.modo = 'local';
     resultado.timestamp = now();
     coachIAState.ultimaAnalisis = resultado;
 
-    // Registrar en COSTOS.md si fue Nebius
-    if (coachIAState.modo === 'nebius') {
-      this._registrarCostoNebius(tiempoMs);
-    }
-
-    console.log('[CoachIA] Análisis completado en', tiempoMs, 'ms, modo:', coachIAState.modo);
+    console.log('[CoachIA] Análisis local completado en', tiempoMs, 'ms');
     return resultado;
   },
 
-  // Análisis local (simulado, basado en reglas)
+  // Análisis local basado en reglas (sin modelos externos)
   _analizarLocal() {
     const feedbacks = coachIAState.historialFeedback;
     const conteoTemas = {};
     const severidadPorTema = {};
 
-    // Palabras clave por tema
+    // Palabras clave por tema (boxeo)
     const palabrasClave = {
       guardia: ['guardia', 'guard', 'codos', 'mentón', 'hombro', 'hombros'],
       jab: ['jab', 'directo', 'extensión', 'brazo adelantado'],
@@ -188,13 +137,13 @@ const CoachIA = {
       Object.entries(palabrasClave).forEach(([tema, keywords]) => {
         const count = keywords.reduce((acc, kw) => acc + (texto.split(kw).length - 1), 0);
         if (count > 0) {
-          conteoTema[tema] = (conteoTema[tema] || 0) + count;
-          // Determinar severidad basada en palabras
+          conteoTemas[tema] = (conteoTemas[tema] || 0) + count;
+          // Determinar severidad basada en palabras clave del feedback
           if (texto.includes('crítico') || texto.includes('grave') || texto.includes('peligroso')) {
             severidadPorTema[tema] = 'critica';
-          } else if (texto.includes('importante') || texto.includes('necesario')) {
+          } else if (texto.includes('importante') || texto.includes('necesario') || texto.includes('error')) {
             severidadPorTema[tema] = severidadPorTema[tema] !== 'critica' ? 'alta' : 'critica';
-          } else if (texto.includes('mejorar') || texto.includes('ajustar')) {
+          } else if (texto.includes('mejorar') || texto.includes('ajustar') || texto.includes('corregir')) {
             severidadPorTema[tema] = severidadPorTema[tema] || 'media';
           } else {
             severidadPorTema[tema] = severidadPorTema[tema] || 'baja';
@@ -203,7 +152,7 @@ const CoachIA = {
       });
     });
 
-    // Generar correcciones por tema
+    // Correcciones canónicas por tema (reglas de boxeo)
     const correccionesPorTema = {
       guardia: ['Mantené codos pegados al cuerpo', 'Mentón escondido tras el hombro', 'Hombros relajados, no subidos'],
       jab: ['Extensión completa del brazo', 'Retorno rápido a guardia', 'Rotación de hombro al lanzar'],
@@ -216,9 +165,9 @@ const CoachIA = {
       timing: ['Jab-cross sin pausa', 'Respiración sincronizada', 'Ritmo constante']
     };
 
-    // Construir resultado
-    const temas = Object.entries(conteoTema)
-      .sort((a, b) => b[1] - a[1]) // Ordenar por frecuencia
+    // Construir resultado priorizado
+    const temas = Object.entries(conteoTemas)
+      .sort((a, b) => b[1] - a[1]) // Ordenar por frecuencia descendente
       .slice(0, 5) // Top 5
       .map(([tema, frecuencia], idx) => {
         const severidad = severidadPorTema[tema] || 'baja';
@@ -246,78 +195,6 @@ const CoachIA = {
     };
   },
 
-  // Análisis con Nebius API
-  async _analizarConNebius() {
-    const feedbacks = coachIAState.historialFeedback.slice(-50); // Últimos 50
-    const feedbackText = feedbacks.map(fb => 
-      `[${fb.tecnica}/${fb.modo}] ${fb.feedback} ${(fb.correcciones || []).join('; ')}`
-    ).join('\n---\n');
-
-    const response = await fetch(NEBIUS_API_URL, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'Authorization': `Bearer ${coachIAState.nebiusApiKey}`
-      },
-      body: JSON.stringify({
-        model: NEBIUS_MODEL_ID,
-        messages: [
-          { role: 'system', content: SYSTEM_PROMPT },
-          { role: 'user', content: `Analizá este feedback de sesiones de KiAi:\n${feedbackText}` }
-        ],
-        temperature: 0.3,
-        max_tokens: 1500,
-        response_format: { type: 'json_object' }
-      })
-    });
-
-    if (!response.ok) {
-      const errorText = await response.text();
-      throw new Error(`Nebius API error ${response.status}: ${errorText}`);
-    }
-
-    const data = await response.json();
-    const content = data.choices[0]?.message?.content;
-
-    if (!content) {
-      throw new Error('Respuesta vacía de Nebius');
-    }
-
-    let parsed;
-    try {
-      parsed = JSON.parse(content);
-    } catch (e) {
-      throw new Error('Respuesta de Nebius no es JSON válido: ' + content);
-    }
-
-    // Validar estructura
-    if (!parsed.temas || !Array.isArray(parsed.temas)) {
-      throw new Error('Estructura de respuesta inválida');
-    }
-
-    // Agregar metadatos
-    return {
-      ...parsed,
-      modelo: NEBIUS_MODEL_ID,
-      simulado: false
-    };
-  },
-
-  // Registrar costo de Nebius en COSTOS.md
-  _registrarCostoNebius(tiempoMs) {
-    const entrada = {
-      fecha: new Date().toISOString().split('T')[0],
-      modelo: NEBIUS_MODEL_ID,
-      tokensEstimados: Math.round(coachIAState.historialFeedback.length * 50), // Estimación
-      tiempoMs,
-      costoEstimadoUSD: 0.00, // Nebius Token Factory pricing variable
-      tarea: 'Coach IA análisis feedback'
-    };
-    console.log('[CoachIA] Costo Nebius registrado:', entrada);
-    // Nota: La escritura real en COSTOS.md se hace manualmente o via script externo
-    return entrada;
-  },
-
   // Obtener último análisis
   getUltimoAnalisis() {
     return coachIAState.ultimaAnalisis ? {...coachIAState.ultimaAnalisis} : null;
@@ -326,7 +203,7 @@ const CoachIA = {
   // Callback para notificar cambio de modo (para UI)
   onModoChange: null,
   notificarCambioModo() {
-    if (this.onModoChange) this.onModoChange(coachIAState.modo);
+    if (this.onModoChange) this.onModoChange('local');
   },
 
   // Exportar datos para backup
@@ -334,7 +211,7 @@ const CoachIA = {
     return {
       historialFeedback: coachIAState.historialFeedback,
       ultimaAnalisis: coachIAState.ultimaAnalisis,
-      modo: coachIAState.modo,
+      modo: 'local',
       timestamp: now()
     };
   },
@@ -343,7 +220,7 @@ const CoachIA = {
   importarDatos(datos) {
     if (datos.historialFeedback) coachIAState.historialFeedback = datos.historialFeedback;
     if (datos.ultimaAnalisis) coachIAState.ultimaAnalisis = datos.ultimaAnalisis;
-    if (datos.modo) coachIAState.modo = datos.modo;
+    coachIAState.modo = 'local';
     console.log('[CoachIA] Datos importados');
     return this;
   }
