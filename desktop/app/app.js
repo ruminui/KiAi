@@ -174,6 +174,7 @@ analyzeBtn.onclick=async()=>{
   finally { analyzeBtn.disabled=false; }
 };
 $('coach-ia-clear').onclick=()=>{
+  if(!confirm('¿Borrar las correcciones guardadas del entrenador?'))return;
   CoachIA.limpiarHistorial();
   persistCoachHistory();
   renderizarListaFeedbackCoachIA();
