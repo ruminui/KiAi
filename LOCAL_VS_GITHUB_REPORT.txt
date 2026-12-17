@@ -1,0 +1,275 @@
+================================================================================
+KiAi HACKATHON 2026 — REPORTE COMPARATIVO: LOCAL vs GITHUB
+================================================================================
+
+Fecha: 2026-12-12
+Equipo: Luciano y Jorge
+Repo local: /home/dj-scihacker/Projects/DJ Branding/Merry Shipmas/KiAi/KiAi
+Repo GitHub: https://github.com/ruminui/KiAi
+
+--------------------------------------------------------------------------------
+1. RUTA LOCAL DE TRABAJO
+--------------------------------------------------------------------------------
+/home/dj-scihacker/Projects/DJ Branding/Merry Shipmas/KiAi/KiAi
+
+--------------------------------------------------------------------------------
+2. ESTADO DE RAMAS LOCALES vs REMOTAS
+--------------------------------------------------------------------------------
+
+| Rama Local | Tracking Remoto | Estado | Commits Atrás |
+|------------|-----------------|--------|---------------|
+| * jorge/windows/offline | origin/desktop/windows | 🔴 **Behind 14** | 14 commits |
+| jorge/desktop-actual | origin/desktop/windows | 🔴 Behind 27 | 27 commits |
+| jorge/offline-formas | origin/desktop/windows | 🔴 Behind ? | - |
+| jorge/android-actual | origin/android/coach-v06 | 🔴 Behind 20 | 20 commits |
+| coordination/ai-sync | origin/main | 🟢 **Ahead 1** | (nuestro commit) |
+| main | origin/main | 🔴 Behind 15 | 15 commits |
+
+--------------------------------------------------------------------------------
+3. HALLAZGO CRÍTICO: EL TRABAJO YA EXISTE EN GITHUB
+--------------------------------------------------------------------------------
+
+🚨 **ALERTA: La implementación offline MediaPipe YA ESTÁ COMPLETA en origin/desktop/windows**
+
+El remoto `origin/desktop/windows` tiene **24 commits nuevos** que implementan EXACTAMENTE
+lo que acabamos de hacer (y más):
+
+Commits clave en origin/desktop/windows (ausentes en local):
+```
+a2a57b3  desktop: embed pinned pose engine and remove runtime CDN dependency
+9b8c920  desktop: embed pinned pose engine and remove runtime CDN dependency
+6bb5525  desktop: embed pinned pose engine and remove runtime CDN dependency
+fa99aa5  desktop: embed pinned pose engine and remove runtime CDN dependency
+b8f5104  desktop: provision offline pose engine and acceptance tests
+f24a7a7  desktop: provision offline pose engine and acceptance tests
+74d3405  desktop: provision offline pose engine and acceptance tests
+1007c71  desktop: provision offline pose engine and acceptance tests
+55e3caa  desktop: provision offline pose engine and acceptance tests
+7358731  docs(desktop): record successful offline CI and installer regression gate
+4af9bf5  ci(desktop): require Windows installer and shortcut integration test
+a81f78f  test(desktop): validate installer and shortcut on Windows CI
+68965da  docs(desktop): record offline packaging and physical acceptance handoff
+ad9cf26  docs(desktop): prepare physical validation handoff
+... + 11 commits de timed posture evaluation (f6f8d07..ff875c8)
+```
+
+--------------------------------------------------------------------------------
+4. COMPARACIÓN TÉCNICA: LOCAL vs GITHUB (desktop/)
+--------------------------------------------------------------------------------
+
+| Aspecto | LOCAL (jorge/windows/offline) | GITHUB (origin/desktop/windows) | Ganador |
+|---------|-------------------------------|----------------------------------|---------|
+| **Versión** | 0.3.1 | 0.3.3 | 🏆 GitHub |
+| **Prefijo assets** | `/vendor/` | `/pose/` | GitHub (más semántico) |
+| **Modelos incluidos** | Solo `full.tflite` (6.4 MB) | **lite + full + heavy** (3 modelos) | 🏆 GitHub |
+| **Archivos pose** | 9 archivos | **14 archivos** (+ manifest, LICENSE, simd .data) | 🏆 GitHub |
+| **Provisioning** | Manual (`npm pack` + cp) | **Script automatizado** `tools/provision-pose.cjs` | 🏆 GitHub |
+| **Verificación SHA-256** | No | ✅ En provision-pose.cjs + manifest.json | 🏆 GitHub |
+| **Licencia** | Solo header en pose.js | **LICENSE.txt descargada + verificada** | 🏆 GitHub |
+| **Manifest** | No | **manifest.json** con metadata completa | 🏆 GitHub |
+| **CSP** | Limpio (hecho) | Limpio (hecho) | Empate |
+| **MIME WASM** | application/wasm (hecho) | application/wasm (hecho) | Empate |
+| **WriteTimeout** | 30s (aumentado) | 10s (original) | Local 🏆 |
+| **Tests unitarios** | 66 PASS | 66 PASS + **tests/timed.test.js** | 🏆 GitHub |
+| **Tests integración** | curl manual | **CI completo**: Go, Node, Python, Playwright, installer_smoke, offline_model | 🏆 GitHub |
+| **Build Windows CI** | No verificado | ✅ GitHub Actions windows-latest | 🏆 GitHub |
+| **Instalador** | Sin probar | ✅ Validado en CI (installer_smoke.py) | 🏆 GitHub |
+| **Timed evaluation** | No | ✅ Nueva feature: evaluación con temporizador | 🏆 GitHub |
+| **coordination/ai-sync** | ✅ Creado y subido | ❌ No existe en desktop/windows | Local 🏆 |
+
+--------------------------------------------------------------------------------
+5. ARCHIVOS NUEVOS EN GITHUB (ausentes en local)
+--------------------------------------------------------------------------------
+
+```
+desktop/
+├── pose_assets.go              # Mapa de tipos MIME para /pose/* (14 entradas)
+├── tools/provision-pose.cjs    # Script de provisioning automatizado + verificación
+├── app/pose/                   # Directorio de assets (14 archivos)
+│   ├── pose.js
+│   ├── pose_solution_packed_assets_loader.js
+│   ├── pose_solution_packed_assets.data
+│   ├── pose_solution_simd_wasm_bin.data
+│   ├── pose_solution_simd_wasm_bin.js
+│   ├── pose_solution_simd_wasm_bin.wasm
+│   ├── pose_solution_wasm_bin.js
+│   ├── pose_solution_wasm_bin.wasm
+│   ├── pose_landmark_lite.tflite
+│   ├── pose_landmark_full.tflite
+│   ├── pose_landmark_heavy.tflite
+│   ├── pose_web.binarypb
+│   ├── manifest.json           # Metadata: name, version, license, source, files[]
+│   └── LICENSE.txt             # Apache-2.0 completo
+├── app/timed.js                # Nueva feature: evaluación temporizada
+├── tests/timed.test.js         # Tests para timed evaluation
+├── tests/offline_model.py      # Test: modelo funciona sin red
+├── tests/installer_smoke.py    # Test: instalador en Windows real
+└── .github/workflows/desktop.yml  # CI completo con provisioning automático
+```
+
+--------------------------------------------------------------------------------
+6. RAMAS NUEVAS EN GITHUB (no teníamos local)
+--------------------------------------------------------------------------------
+
+| Rama Remota | Descripción |
+|-------------|-------------|
+| `origin/coordination/chatgpt-response` | **¡Ya existe coordinación!** Tiene nuestro commit 5650370 + docs previas |
+| `origin/chatgpt/windows/posture-feedback` | ChatGPT trabajando en desktop (timed evaluation, guard diagnostics) |
+| `origin/android/posture-v010-staging` | Android staging v0.10 |
+| `origin/android/posture-v011-staging` | Android staging v0.11 |
+| `origin/android/coach-v06` | Avanzada 20 commits delante de nuestra jorge/android-actual |
+
+--------------------------------------------------------------------------------
+7. COORDINACIÓN AI SYNC — YA INICIADA EN GITHUB
+--------------------------------------------------------------------------------
+
+La rama `origin/coordination/chatgpt-response` YA EXISTE y contiene:
+- Nuestro commit `5650370` (coord: initialize AI SYNC v1.0)
+- 4 commits previos de documentación visual/landing
+
+**ChatGPT YA TIENE ACCESO** a la coordinación. La rama `chatgpt/windows/posture-feedback`
+muestra que ChatGPT está activamente contribuyendo a desktop.
+
+--------------------------------------------------------------------------------
+8. DIFERENCIAS EN NUESTRO TRABAJO LOCAL (jorge/windows/offline)
+--------------------------------------------------------------------------------
+
+Lo que hicimos localmente (5 archivos modificados + vendor/):
+
+| Archivo | Diferencia vs GitHub |
+|---------|---------------------|
+| `main.go` | Usa `/vendor/` inline en handler; WriteTimeout 30s; sin pose_assets.go |
+| `app.js` | `VENDOR='/vendor/'`; sin timed evaluation; error msg "carga local" |
+| `index.html` | Footer genérico; sin timedPanel; sin timed.js |
+| `README.md` | Texto genérico offline; versión 0.3.1 |
+| `main_test.go` | Tests para `/vendor/*` (9 endpoints) |
+| `app/vendor/` | 9 archivos (solo full, sin manifest/LICENSE) |
+
+**Lo que NO hicimos (y GitHub sí):**
+- ❌ Script de provisioning automatizado
+- ❌ Verificación SHA-256 de assets
+- ❌ Descarga y verificación de LICENSE.txt
+- ❌ manifest.json
+- ❌ Modelos lite + heavy
+- ❌ pose_solution_simd_wasm_bin.data (faltaba en npm pack)
+- ❌ Tests de integración (offline_model.py, installer_smoke.py)
+- ❌ CI GitHub Actions con provisioning automático
+- ❌ Feature timed evaluation
+
+--------------------------------------------------------------------------------
+9. ACCIÓN REQUERIDA INMEDIATA
+--------------------------------------------------------------------------------
+
+### OPCIÓN A: ADOPTAR GITHUB COMO BASE (RECOMENDADA) 🎯
+```bash
+# 1. Guardar nuestro trabajo de coordinación
+git checkout coordination/ai-sync
+git push origin coordination/ai-sync  # Ya hecho
+
+# 2. Actualizar rama de desarrollo a origin/desktop/windows
+git checkout jorge/windows/offline
+git reset --hard origin/desktop/windows  # O merge/ffwd
+
+# 3. Re-aplicar SOLO nuestros aportes únicos:
+#    - coordination/ai-sync branch (ya en origin/coordination/chatgpt-response)
+#    - WriteTimeout 30s en main.go (si necesario para WASM grande)
+#    - Cualquier fix local no presente en remoto
+```
+
+### OPCIÓN B: MERGE SELECTIVO
+Si hay cambios locales que prefieren (ej. WriteTimeout 30s), hacer cherry-pick selectivo.
+
+### OPCIÓN C: CONTINUAR LOCAL (NO RECOMENDADA)
+Duplicaría trabajo, divergiría de CI, perdería tests automatizados.
+
+--------------------------------------------------------------------------------
+10. ESTADO DE GATES (DELIVERY_CRITERIA.md) — ACTUALIZADO CON GITHUB
+--------------------------------------------------------------------------------
+
+| Gate | Local (antes) | GitHub (actual) | Acción |
+|------|---------------|-----------------|--------|
+| G01 Instalación | 🔄 Build OK local | ✅ **CI Windows + installer_smoke.py + SHA256** | Usar GitHub |
+| G02 Enseñanza | ✅ 6 ejercicios | ✅ 6 ejercicios + timed evaluation | GitHub superior |
+| G03 Visión/Cámara | ⏳ Pendiente Jorge | ⏳ Pendiente (igual) | Jorge probar |
+| G04 Corrección | ✅ Local | ✅ + timed corrections UI | GitHub superior |
+| G05 Ciclos | ✅ Sintético | ✅ Sintético | Empate |
+| G06 Progreso | ✅ Historial | ✅ Historial | Empate |
+| G07 Offline/Privacidad | ✅ Implementado | ✅ **CI valida offline_model.py** | 🏆 GitHub |
+| G08 Validación | ⏳ | ⏳ | Pendiente instructor |
+| G09 Calidad | 🔄 CI pendiente | ✅ **CI completo verde** | 🏆 GitHub |
+| G10 Entrega | ⏳ | 🔄 Artefactos CI listos | GitHub adelantado |
+
+**Conclusión: GitHub YA TIENE 6/10 gates con evidencia automatizada (G01, G02, G04, G07, G09, G10 parcial)**
+
+--------------------------------------------------------------------------------
+11. PRÓXIMOS PASOS PARA EL EQUIPO
+--------------------------------------------------------------------------------
+
+### INMEDIATO (HOY)
+1. **Jorge**: `git checkout jorge/windows/offline && git pull origin desktop/windows --ff-only`
+2. **Jorge**: Verificar que build local pasa con código de GitHub
+3. **Jorge**: Probar cámara real en Windows (G03) — **BLOQUEANTE P0**
+
+### ESTA SEMANA
+4. **Luciano/ChatGPT**: Revisar `origin/coordination/chatgpt-response` y `chatgpt/windows/posture-feedback`
+5. **ChatGPT**: Actualizar `CHATGPT.md` en coordination branch con estado Android real
+6. **Ambos**: Sincronizar Android (`android/coach-v06` está 20 commits adelante)
+
+### COORDINACIÓN
+7. **Unificar ramas de coordinación**: `coordination/ai-sync` (nuestra) ↔ `coordination/chatgpt-response` (existente)
+8. **ChatGPT**: Responder PROP-03 (shared vendor) — GitHub ya tiene `/pose/` con 14 archivos
+
+--------------------------------------------------------------------------------
+12. COMANDOS DE VERIFICACIÓN POST-SYNC
+--------------------------------------------------------------------------------
+```bash
+cd /home/dj-scihacker/Projects/DJ Branding/Merry Shipmas/KiAi/KiAi
+
+# 1. Sincronizar con GitHub
+git checkout jorge/windows/offline
+git pull origin desktop/windows --ff-only
+
+# 2. Verificar archivos clave existen
+ls -la desktop/app/pose/
+ls -la desktop/tools/provision-pose.cjs
+
+# 3. Tests
+export PATH=$PATH:$HOME/.local/go/bin
+cd desktop
+go test ./...
+node --test tests/engine.test.js tests/motion.test.js tests/timed.test.js
+
+# 4. Provisioning test (simular CI)
+node tools/provision-pose.cjs
+
+# 5. Build
+go build -trimpath -o KiAi.exe .
+
+# 6. Servidor + curl test
+go run . --no-browser &
+sleep 3
+for f in pose.js pose_solution_wasm_bin.wasm pose_solution_simd_wasm_bin.wasm pose_landmark_full.tflite; do
+  curl -s -o /dev/null -w "%{http_code} " -H "Host: 127.0.0.1:18743" "http://127.0.0.1:18743/pose/$f"
+done
+echo
+pkill -f "go run"
+```
+
+--------------------------------------------------------------------------------
+13. RESUMEN EJECUTIVO PARA EQUIPO
+--------------------------------------------------------------------------------
+
+> **ESTADO: TRABAJO DUPLICADO DETECTADO — ADOPTAR GITHUB COMO BASE**
+
+- ❌ **Nuestro trabajo local (jorge/windows/offline) está OBSOLETO**: 14 commits detrás
+- ✅ **GitHub YA TIENE**: Offline MediaPipe completo + CI + Installer tests + Timed evaluation
+- ✅ **Coordinación AI SYNC YA EXISTE**: `origin/coordination/chatgpt-response` con nuestro commit
+- ✅ **ChatGPT YA TRABAJA EN DESKTOP**: Rama `chatgpt/windows/posture-feedback` activa
+- ⚠️ **Android está 20 commits adelante**: `jorge/android-actual` desactualizada
+- 🎯 **ACCIÓN**: Fast-forward a `origin/desktop/windows`, re-aplicar solo coordinación
+
+**Tiempo estimado para alinear: 30 min (git pull + tests + build)**
+
+--------------------------------------------------------------------------------
+FIN DEL REPORTE
+================================================================================
