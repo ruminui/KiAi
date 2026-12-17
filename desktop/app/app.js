@@ -1,5 +1,5 @@
 'use strict';
-const $=id=>document.getElementById(id), E=window.KiAi, video=$('video'), canvas=$('canvas'), ctx=canvas.getContext('2d');
+const $=id=>document.getElementById(id), E=window.KiAi, video=$('video'), referenceVideo=$('referenceVideo'), canvas=$('canvas'), ctx=canvas.getContext('2d');
 const U=window.KiAiMotionUI;
 const VENDOR='/vendor/';
 const EDGES=[[11,12],[11,13],[13,15],[12,14],[14,16],[11,23],[12,24],[23,24],[23,25],[25,27],[27,31],[24,26],[26,28],[28,32]];
@@ -361,6 +361,39 @@ results = function(r) {
   }
 };
 
+// Reference video mapping (local files in /vendor/reference/)
+const referenceVideos=Object.freeze({
+  guardia:'/vendor/reference/guardia.webm',
+  jab:'/vendor/reference/jab.webm',
+  cross:'/vendor/reference/cross.webm',
+  patada:'/vendor/reference/patada.webm',
+  bloqueo:'/vendor/reference/bloqueo.webm',
+  postura:'/vendor/reference/postura.webm'
+});
+
+// Load reference video for selected technique
+function loadReferenceVideo(tech){
+  const refVideo=$('referenceVideo');
+  const refViewport=$('referenceViewport');
+  const refEmpty=$('referenceEmpty');
+  const src=referenceVideos[tech];
+  if(!src){
+    refViewport.classList.add('hidden');
+    return;
+  }
+  refVideo.src=src;
+  refVideo.load();
+  refVideo.onloadeddata=()=>{
+    refEmpty.hidden=true;
+    refViewport.classList.remove('hidden');
+  };
+  refVideo.onerror=()=>{
+    refEmpty.hidden=false;
+    refViewport.classList.add('hidden');
+    console.warn('[RefVideo] No se pudo cargar:',src);
+  };
+}
+
 // Educational cues only; these are not numerical or instructor-approved references.
 const exerciseGuide=Object.freeze({
  guardia:['Guardia','Postura de preparación.','Ubicate de frente o de perfil según la referencia.','Mantené una posición cómoda, manos en guardia y rodillas sin bloquear.','Sostené la postura para calibrar.'],
@@ -371,7 +404,7 @@ const exerciseGuide=Object.freeze({
  postura:['Postura libre','Ejercicio personalizado.','Elegí una postura cómoda aprobada por un instructor.','Mantené visible el cuerpo y la misma orientación.','Calibrá la postura o grabá un ciclo completo.']
 });
 function updateGuide(){const g=exerciseGuide[$('tech').value];if(!g)return;$('guideTitle').textContent=g[0];$('guideDescription').textContent=g[1];$('guideSteps').replaceChildren(...g.slice(2).map(step=>{const li=document.createElement('li');li.textContent=step;return li}));$('guideMode').textContent=$('mode').value==='motion'?'Grabá un ciclo completo de referencia; después repetilo.':'Grabá una postura estable de referencia; después compará la misma fase.';}
-$('tech').addEventListener('change',updateGuide);$('mode').addEventListener('change',updateGuide);updateGuide();
+$('tech').addEventListener('change',()=>{updateGuide();loadReferenceVideo($('tech').value)});$('mode').addEventListener('change',updateGuide);updateGuide();loadReferenceVideo($('tech').value);
 
 // Original schematic teaching illustrations, not measured or validated pose references.
 const guideFrames=Object.freeze({

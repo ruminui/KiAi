@@ -165,9 +165,78 @@ p{margin:8px 0;color:var(--dojo-text-dim)}
   100%{opacity:0;transform:scale(1.02)}
 }
 
+/* === VIEWPORT CONTAINER (cámara + referencia horizontal) === */
+.viewport-container{
+  display:grid;
+  grid-template-columns:1fr;
+  gap:12px;
+  width:100%;
+}
+
+.viewport{
+  position:relative;
+  background:#080808;
+  aspect-ratio:16/10;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border-radius:var(--radius-md);
+  border:1px solid var(--dojo-line);
+}
+.viewport video,.viewport canvas{
+  position:absolute;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.viewport canvas{pointer-events:none}
+
+.reference-viewport{
+  position:relative;
+  background:#080808;
+  aspect-ratio:16/10;
+  display:grid;
+  place-items:center;
+  overflow:hidden;
+  border-radius:var(--radius-md);
+  border:1px solid var(--dojo-line);
+}
+.reference-viewport video{
+  position:absolute;
+  width:100%;
+  height:100%;
+  object-fit:contain;
+}
+.reference-viewport.hidden{display:none}
+
 #empty{text-align:center;color:var(--dojo-text-faint);z-index:1}
+#referenceEmpty{text-align:center;color:var(--dojo-text-faint);z-index:1}
 .target{font-size:72px;color:var(--dojo-gold);animation:dojo-pulse 2s ease-in-out infinite}
 @keyframes dojo-pulse{0%,100%{opacity:0.4}50%{opacity:1}}
+
+/* Landscape: cámara + referencia lado a lado */
+@media (orientation: landscape) and (min-width: 768px){
+  .viewport-container{
+    grid-template-columns:1fr 1fr;
+    align-items:start;
+  }
+  .reference-viewport.hidden{display:grid}
+  .stage{min-height:calc(100vh - 200px)}
+}
+
+/* Mobile landscape: apilado pero accesible */
+@media (orientation: landscape) and (max-width: 767px){
+  .viewport-container{
+    grid-template-columns:1fr;
+  }
+  .reference-viewport{
+    order:2;
+    max-height:40vh;
+  }
+  .viewport{
+    order:1;
+  }
+}
 
 .controls{
   display:flex;
