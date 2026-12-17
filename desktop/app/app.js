@@ -31,14 +31,20 @@ async function start(source,file){stop();const g=generation;$('status').textCont
 $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.files[0];if(f)start('video',f);e.target.value=''};$('stop').onclick=stop;$('pause').onclick=async()=>{if(!active)return;if(video.paused){try{await video.play();lastFrame=-1;$('pause').textContent='Pausar'}catch(e){$('status').textContent=e.message}}else{video.pause();clearFrame();$('pause').textContent='Reanudar';stable.reset();if(window.speechSynthesis)speechSynthesis.cancel()}};video.onended=()=>{if(active)stop()};$('tech').onchange=()=>{U.finish();if(session){let source=session.source;finish();session={date:Date.now(),tech:$('tech').value,source,frames:0,sum:0}}refresh()};$('mode').onchange=()=>{U.finish();if(session){let source=session.source;finish();session={date:Date.now(),tech:$('tech').value,source,frames:0,sum:0}}refresh();};window.addEventListener('kiai-stop',stop);$('capture').onclick=()=>{let t=$('tech').value;if(!active||video.paused||performance.now()-lastResult>1000||!E.complete(current,t))return;if(refs[t]&&!confirm('¿Reemplazar la referencia guardada?'))return;if(session){let source=session.source;finish();session={date:Date.now(),tech:t,source,frames:0,sum:0}}if(window.speechSynthesis)speechSynthesis.cancel();stable.reset();calibration=new E.Calibration(t);calStart=performance.now();$('capture').disabled=true;$('calStatus').textContent='Mantené la postura sin forzarla.';};$('deleteRef').onclick=()=>{let t=$('tech').value;if(!refs[t]||!confirm('¿Quitar esta referencia?'))return;let next={...refs};delete next[t];if(write('kiai.refs.v1',next)){refs=next;refresh()}};$('devices').onclick=devices;$('mirror').onchange=mirror;$('tolerance').onchange=()=>{if(session){let source=session.source;finish();session={date:Date.now(),tech:$('tech').value,source,frames:0,sum:0}}stable.reset();$('score').textContent='—';};$('voice').onchange=()=>{if(!$('voice').checked&&window.speechSynthesis)speechSynthesis.cancel()};$('seek').oninput=()=>{if(sourceKind==='video'&&Number.isFinite(video.duration)){clearFrame();video.currentTime=video.duration*Number($('seek').value)/1000}};video.ontimeupdate=()=>{if(sourceKind==='video'&&Number.isFinite(video.duration)&&video.duration>0){$('seek').value=Math.round(1000*video.currentTime/video.duration);let seconds=Math.floor(video.currentTime);$('clock').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}};for(const [label,input] of [['fileLabel','file'],['importLabel','import']])$(label).onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(input).click()}};$('import').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1000000)throw Error('Respaldo demasiado grande');let data=JSON.parse(await f.text());if(!E.validBackup(data))throw Error('Formato de respaldo inválido');if(!confirm('¿Reemplazar las referencias e historial locales? Exportá antes si querés conservarlos.'))return;stop();let before={refs,history};if(!write('kiai.refs.v1',data.references)||!write('kiai.history.v1',data.history)){write('kiai.refs.v1',before.refs);write('kiai.history.v1',before.history);throw Error('No se pudo restaurar el respaldo')}refs=data.references;history=data.history;refresh();showHistory();$('status').textContent='Respaldo importado'}catch(err){$('status').textContent=err.message}};$('export').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify({schema:2,history,references:refs},null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='KiAi-historial.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('clearHistory').onclick=()=>{if(!confirm('¿Borrar el historial de posturas, incluida la sesión actual? Las referencias se conservan. Exportá primero si querés una copia.'))return;stop();if(write('kiai.history.v1',[])){history=[];showHistory();$('historyNotice').textContent='Historial de posturas borrado. Referencias conservadas.'}else $('historyNotice').textContent='No se pudo borrar el historial; se conserva la copia disponible.'};window.addEventListener('pagehide',stop);showHistory();refresh();devices();
 
   // ─── Streak / Racha diaria ─────────────────────────────────────────────────
+  // Use calendar days in the user's local timezone, including DST transitions.
+  function localDayKey(date = new Date(), offset = 0) {
+    const day = new Date(date.getTime());
+    day.setDate(day.getDate() + offset);
+    return String(day.getFullYear()) + '-' + String(day.getMonth() + 1).padStart(2, '0') + '-' + String(day.getDate()).padStart(2, '0');
+  }
   function loadStreak() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDayKey();
     const data = read('kiai.streak.v1', { lastDate: null, count: 0 });
     if (data.lastDate === today) {
       return data.count;
     }
     // Verificar si fue ayer para continuar racha
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const yesterday = localDayKey(new Date(), -1);
     if (data.lastDate === yesterday) {
       return data.count;
     }
@@ -46,7 +52,7 @@ $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.fi
   }
 
   function saveStreak(count) {
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDayKey();
     write('kiai.streak.v1', { lastDate: today, count });
     updateStreakUI(count);
   }
@@ -63,9 +69,9 @@ $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.fi
   }
 
   function incrementStreak() {
-    const today = new Date().toISOString().split('T')[0];
+    const today = localDayKey();
     const data = read('kiai.streak.v1', { lastDate: null, count: 0 });
-    const yesterday = new Date(Date.now() - 86400000).toISOString().split('T')[0];
+    const yesterday = localDayKey(new Date(), -1);
     let newCount = 1;
     if (data.lastDate === today) {
       newCount = data.count; // ya contado hoy
