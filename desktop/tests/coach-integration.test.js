@@ -78,3 +78,14 @@ test('replacement and decoder failure revoke each object exactly once',()=>{
   assert.match(h.nodes.get('referenceEmpty').textContent,/formato/);
   h.run('clearReferenceVideo()');assert.equal(h.revoked.length,2);
 });
+
+test('streak uses local calendar days and handles month and year boundaries',()=>{
+  const h=makeHarness();
+  assert.equal(h.run('localDayKey(new Date(2026,0,1,0,15),-1)'),'2025-12-31');
+  assert.equal(h.run('localDayKey(new Date(2026,11,17,23,45))'),'2026-12-17');
+  assert.equal(h.run('localDayKey(new Date(2024,2,1,12),-1)'),'2024-02-29');
+  h.run('incrementStreak();incrementStreak()');
+  assert.equal(h.run('loadStreak()'),1);
+  h.run("write('kiai.streak.v1',{lastDate:localDayKey(new Date(),-1),count:3});incrementStreak()");
+  assert.equal(h.run('loadStreak()'),4);
+});
