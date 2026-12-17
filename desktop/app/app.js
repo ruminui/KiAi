@@ -182,24 +182,42 @@ finish=function(){
 };
 renderizarListaFeedbackCoachIA();
 
-// Optional local reference videos. Fall back to the existing schematic guide.
-const referenceVideos=Object.freeze({
-  guardia:'/vendor/reference/guardia.webm', jab:'/vendor/reference/jab.webm',
-  cross:'/vendor/reference/cross.webm', patada:'/vendor/reference/patada.webm',
-  bloqueo:'/vendor/reference/bloqueo.webm', postura:'/vendor/reference/postura.webm'
-});
-function loadReferenceVideo(tech) {
-  const refVideo=$('referenceVideo'), refEmpty=$('referenceEmpty'), viewport=$('referenceViewport');
-  refVideo.pause();
-  refEmpty.hidden=false;
-  refEmpty.textContent='Si no hay video disponible, seguí el esquema orientativo de la guía.';
-  viewport.classList.remove('hidden');
-  const src=referenceVideos[tech];
-  refVideo.onloadeddata=()=>{refEmpty.hidden=true;};
-  refVideo.onerror=()=>{refEmpty.hidden=false;};
-  if(src){refVideo.src=src;refVideo.load();}
-  else {refVideo.removeAttribute('src');}
+// Optional user-selected reference video. It is visual only, never scored or uploaded.
+// No bundled videos have been approved yet, so do not request nonexistent vendor URLs.
+let referenceURL=null;
+const refVideo=$('referenceVideo'),refEmpty=$('referenceEmpty'),refFile=$('referenceFile'),removeReference=$('removeReference');
+function clearReferenceVideo(message='Elegí un video propio o autorizado. También podés seguir el esquema orientativo.'){
+  const previous=referenceURL;
+  referenceURL=null;
+  refVideo.onloadedmetadata=null;refVideo.onerror=null;
+  refVideo.pause();refVideo.removeAttribute('src');refVideo.load();
+  if(previous)URL.revokeObjectURL(previous);
+  refVideo.hidden=true;refEmpty.hidden=false;refEmpty.textContent=message;removeReference.disabled=true;
 }
+function loadReferenceVideo(file){
+  clearReferenceVideo();
+  if(!file)return;
+  if(!file.size||!(file.type.startsWith('video/')||(!file.type&&/\.(mp4|webm|mov|m4v|ogv|avi|mkv)$/i.test(file.name)))){
+    refEmpty.textContent='Seleccioná un archivo de video compatible.';return;
+  }
+  let selected;
+  try {selected=URL.createObjectURL(file)}catch {refEmpty.textContent='No se pudo abrir el video de referencia.';return}
+  referenceURL=selected;
+  refEmpty.textContent='Cargando referencia local…';removeReference.disabled=false;
+  refVideo.onloadedmetadata=()=>{
+    if(referenceURL!==selected||refVideo.currentSrc!==selected)return;
+    refVideo.hidden=false;refEmpty.hidden=true;
+  };
+  refVideo.onerror=()=>{
+    if(referenceURL===selected&&(!refVideo.currentSrc||refVideo.currentSrc===selected))clearReferenceVideo('No se pudo reproducir este formato. Probá MP4 o WebM.');
+  };
+  refVideo.src=selected;refVideo.load();
+}
+$('chooseReference').onclick=()=>refFile.click();
+refFile.onchange=e=>{const file=e.target.files?.[0];e.target.value='';if(file)loadReferenceVideo(file)};
+removeReference.onclick=()=>clearReferenceVideo();
+window.addEventListener('pagehide',()=>clearReferenceVideo());
+clearReferenceVideo();
 // Educational cues only; these are not numerical or instructor-approved references.
 const exerciseGuide=Object.freeze({
  guardia:['Guardia','Postura de preparación.','Ubicate de frente o de perfil según la referencia.','Mantené una posición cómoda, manos en guardia y rodillas sin bloquear.','Sostené la postura para calibrar.'],
@@ -210,7 +228,7 @@ const exerciseGuide=Object.freeze({
  postura:['Postura libre','Ejercicio personalizado.','Elegí una postura cómoda aprobada por un instructor.','Mantené visible el cuerpo y la misma orientación.','Calibrá la postura o grabá un ciclo completo.']
 });
 function updateGuide(){const g=exerciseGuide[$('tech').value];if(!g)return;$('guideTitle').textContent=g[0];$('guideDescription').textContent=g[1];$('guideSteps').replaceChildren(...g.slice(2).map(step=>{const li=document.createElement('li');li.textContent=step;return li}));$('guideMode').textContent=$('mode').value==='motion'?'Grabá un ciclo completo de referencia; después repetilo.':'Grabá una postura estable de referencia; después compará la misma fase.';}
-$('tech').addEventListener('change',()=>{updateGuide();loadReferenceVideo($('tech').value)});$('mode').addEventListener('change',updateGuide);updateGuide();loadReferenceVideo($('tech').value);
+$('tech').addEventListener('change',()=>{updateGuide();clearReferenceVideo('Cambiaste de ejercicio. Elegí una referencia para esta técnica o seguí el esquema.')});$('mode').addEventListener('change',updateGuide);updateGuide();
 
 // Original schematic teaching illustrations, not measured or validated pose references.
 const guideFrames=Object.freeze({
