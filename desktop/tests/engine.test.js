@@ -17,7 +17,7 @@ test('no pose',()=>a.deepEqual(E.measure(null,null),{}));
 test('low visibility',()=>a.deepEqual(E.measure(Array.from({length:33},()=>p(1,1)),Array.from({length:33},()=>({...p(.5,.5),visibility:.2}))),{}));
 test('visible elbow 90 degrees',()=>{let w=[],s=[];w[11]=p(1,0);w[13]=p(0,0);w[15]=p(0,1);for(let i of [11,13,15])s[i]={...p(.5,.5),visibility:.9};a.deepEqual(E.measure(w,s),{codoI:90})});
 test('out of frame rejected',()=>{let w=[],s=[];w[11]=p(1,0);w[13]=p(0,0);w[15]=p(0,1);for(let i of [11,13,15])s[i]={...p(.5,.5),visibility:.9};s[15].x=1.2;a.deepEqual(E.measure(w,s),{})});
-test('debounce and reset',()=>{let s=new E.Stability(750),r=E.compare(all(120),all(90),'guardia');a.equal(s.update(r,0),null);a.equal(s.update(r,749),null);a.ok(s.update(r,750));s.update({state:'visibility'},800);a.equal(s.update(r,2000),null)});
+test('debounce and reset',()=>{let s=new E.Stability(750),r=E.compare(all(120),all(90),'guardia');a.equal(s.update(r,0),null);a.equal(s.update(r,375),null);a.equal(s.update(r,749),null);a.ok(s.update(r,750));s.update({state:'visibility'},800);a.equal(s.update(r,2000),null)});
 test('calibration uses median of stable samples',()=>{let c=new E.Calibration('guardia',3);a.equal(c.add(all(88)),null);a.equal(c.add(all(91)),null);a.deepEqual(c.add(all(90)),all(90))});
 test('calibration rejects excessive movement',()=>{let c=new E.Calibration('guardia',3);c.add(all(90));c.add(all(140));a.equal(c.add(all(90)),null)});
 test('calibration resets on occlusion',()=>{let c=new E.Calibration('guardia',2);c.add(all(90));c.add({});a.equal(c.add(all(90)),null)});
@@ -36,3 +36,8 @@ test('joint rows expose signed difference only with complete reference and track
 test('occlusion suppresses all comparison deltas',()=>{let m=E.jointRows({...all(90),codoI:NaN},all(90),'jab');a.equal(m.visible,5);a.equal(m.ready,false);a.equal(m.rows[0].state,'missing');a.ok(m.rows.every(r=>r.delta===null))});
 test('incomplete reference does not grade',()=>{let m=E.jointRows(all(90),{codoI:90},'jab');a.ok(m.rows.every(r=>r.delta===null&&r.target===null))});
 test('invalid techniques and out of range measurements fail closed',()=>{a.equal(E.jointRows(all(90),all(90),'__proto__').total,0);a.equal(E.jointRows({...all(90),codoI:181},all(90),'jab').visible,5)});
+
+test('tracking gap resets sustained correction',()=>{const s=new E.Stability(750),r=E.compare(all(120),all(90),'guardia');a.equal(s.update(r,0),null);a.equal(s.update(r,1000),null);a.equal(s.update(r,1375),null);a.ok(s.update(r,1750));});
+test('clock rollback resets correction',()=>{const s=new E.Stability(),r=E.compare(all(120),all(90),'guardia');s.update(r,1000);s.update(r,1300);a.equal(s.update(r,900),null);});
+test('malformed landmarks fail safely',()=>{a.equal(E.angle(null,p(0,0),p(1,0)),null);a.equal(E.angle(p('1',0),p(0,0),p(0,1)),null);});
+test('malformed feedback resets safely',()=>{const s=new E.Stability();a.equal(s.update(null,0),null);a.equal(s.update({state:'ok',issues:[{key:'codoI',delta:NaN}]},1),null);});

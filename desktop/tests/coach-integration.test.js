@@ -28,8 +28,8 @@ test('real app uses comparison score and emits one observed correction session',
   const h=makeHarness();
   h.run("active=true; video.paused=false;frameGeneration=generation;frameEpoch=epoch; session={date:1,tech:'guardia',source:'webcam',frames:0,sum:0};refs={guardia:{angles:Object.fromEntries(E.TECH.guardia.map(k=>[k,100]))}};E.measure=()=>Object.fromEntries(E.TECH.guardia.map(k=>[k,70]));");
   h.setNow(1000);h.run('results({})');
-  h.setNow(2000);h.run('results({})');
-  h.setNow(3000);h.run('results({})');
+  h.setNow(1375);h.run('results({})');
+  h.setNow(1750);h.run('results({})');
   assert.equal(h.nodes.get('techniqueProgressBar').style.width,'70%');
   h.run('finish();finish()');
   const hist=h.run('CoachIA.getHistorial()');
@@ -42,5 +42,13 @@ test('missing landmarks reset score and stale frames cannot emit findings',()=>{
   h.setNow(1200);h.run('results(null)');
   assert.equal(h.nodes.get('techniqueProgress').attrs['aria-valuenow'],undefined);
   h.run('frameGeneration=-1;results({});finish()');
+  assert.equal(h.run('CoachIA.getHistorial().length'),0);
+});
+
+test('interrupted tracking cannot produce a sustained correction session',()=>{
+  const h=makeHarness();
+  h.run("active=true;video.paused=false;frameGeneration=generation;frameEpoch=epoch;session={date:1,tech:'guardia',source:'webcam',frames:0,sum:0};refs={guardia:{angles:Object.fromEntries(E.TECH.guardia.map(k=>[k,100]))}};E.measure=()=>Object.fromEntries(E.TECH.guardia.map(k=>[k,70]));");
+  for(const t of [1000,2000,3000]){h.setNow(t);h.run('results({})');}
+  h.run('finish()');
   assert.equal(h.run('CoachIA.getHistorial().length'),0);
 });
