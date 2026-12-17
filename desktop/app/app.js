@@ -114,6 +114,16 @@ $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.fi
 // Coach local: una entrada por sesión con diferencias sostenidas reales.
 const CoachIA = window.CoachIA;
 CoachIA.inicializar();
+const coachHistoryKey='kiai.coach.history.v1';
+try {
+  const saved=read(coachHistoryKey,null);
+  if(saved!==null)CoachIA.importarDatos(saved);
+} catch {
+  $('status').textContent='No se pudo recuperar el historial del entrenador.';
+}
+function persistCoachHistory(){
+  return write(coachHistoryKey,CoachIA.exportarDatos());
+}
 const analysisDiv = $('coach-ia-analysis');
 const analyzeBtn = $('coach-ia-analyze');
 function textNode(tag, text, className) {
@@ -165,6 +175,7 @@ analyzeBtn.onclick=async()=>{
 };
 $('coach-ia-clear').onclick=()=>{
   CoachIA.limpiarHistorial();
+  persistCoachHistory();
   renderizarListaFeedbackCoachIA();
   analysisDiv.style.display='none';
 };
@@ -180,6 +191,7 @@ finish=function(){
         tecnica:session.tech,modo:'static',score,correcciones:corrections,
         feedback:session.tech+': '+corrections.length+' diferencia(s) sostenida(s); similitud media '+score+'/100.'
       });
+      persistCoachHistory();
       renderizarListaFeedbackCoachIA();
       analysisDiv.style.display='none';
     }
