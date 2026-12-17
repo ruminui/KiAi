@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '22'
       - name: JavaScript tests
-        run: node --test tests/engine.test.js tests/motion.test.js
+        run: node --test tests/engine.test.js tests/motion.test.js tests/coach-ia.test.js tests/coach-integration.test.js
       - name: Go tests
         run: go test ./...
       - uses: actions/setup-python@v5
