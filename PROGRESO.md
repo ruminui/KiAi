@@ -173,11 +173,3 @@
 ---
 
 **Regla:** Actualizar este archivo al cerrar CADA tarea. Nada figura como hecho sin evidencia.
-
-### 2026-12-17 — Candidata ChatGPT: revisión del Coach local (pendiente revisión)
-
-- Base: `9ba6928025fc38e7be8ad400e4fe799fd32a2101`.
-- Reproducción: el Coach real fallaba por `conteoTema` indefinido pese a que el test simulado pasaba.
-- Candidata: reglas locales que resumen diferencias sostenidas por sesión; score calculado por el motor, no por MediaPipe; progreso y racha usan mediciones reales; elimina entrada de claves y llamada a nube del navegador. Coach de movimiento dinámico aún no evaluado por esta corrección. Video opcional con guía de respaldo.
-- Evidencia local Node v24.24.0: 77/77 (64 motor/movimiento + 11 Coach real + 2 integración sintética app), `node --check` 2/2. No Go build completo, cámara real, CI ni validación deportiva en esta sesión.
-- Estado: candidato para revisión bilateral, no merge, no release. No se cambian gates ni se altera el estado de producción.
