@@ -4,7 +4,7 @@ const fs=require('node:fs');
 const path=require('node:path');
 const vm=require('node:vm');
 const src=name=>fs.readFileSync(path.join(__dirname,'../app',name),'utf8');
-function makeHarness(){
+function makeHarness(data=new Map()){
   const ids=[...src('index.html').matchAll(/\bid="([^"]+)"/g)].map(x=>x[1]);
   class Element{
     constructor(id){this.id=id;this.style={};this.dataset={};this.attrs={};this.children=[];this.textContent='';this.value='';this.paused=false;this.seeking=false;this.classList={add(){},remove(){},toggle(){},contains(){return false;}};this.width=640;this.height=480;this.options=[];}
@@ -18,9 +18,9 @@ function makeHarness(){
     getContext(){return {clearRect(){}}}
   }
   const nodes=new Map(ids.map(id=>[id,new Element(id)]));nodes.get('tech').value='guardia';nodes.get('mode').value='static';nodes.get('tolerance').value='18';
-  const data=new Map();let now=0;const created=[],revoked=[];
-  const ctx={console,URL:{createObjectURL:file=>{const url='blob:reference-'+(created.length+1);created.push({url,file});return url},revokeObjectURL:url=>revoked.push(url)},performance:{now:()=>now},document:{getElementById:id=>nodes.get(id)||null,createElement:()=>new Element(''),createElementNS:()=>new Element('')},navigator:{},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},setTimeout,clearTimeout,addEventListener(){},KiAiMotionUI:{reset(){},finish(){},frame(){}},Option:Element};
-  ctx.window=ctx;vm.createContext(ctx);
+  let now=0;const created=[],revoked=[];
+  const ctx={console,URL:{createObjectURL:file=>{const url='blob:reference-'+(created.length+1);created.push({url,file});return url},revokeObjectURL:url=>revoked.push(url)},performance:{now:()=>now},document:{getElementById:id=>nodes.get(id)||null,createElement:()=>new Element(''),createElementNS:()=>new Element('')},navigator:{},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>{if(ctx.failWrite)throw Error('storage failure');data.set(k,v)}},setTimeout,clearTimeout,addEventListener(){},KiAiMotionUI:{reset(){},finish(){},frame(){}},Option:Element};
+  ctx.window=ctx;ctx.confirm=()=>true;vm.createContext(ctx);
   for(const file of ['engine.js','coach-ia.js','app.js'])vm.runInContext(src(file),ctx,{filename:file});
   return {ctx,nodes,created,revoked,run:code=>vm.runInContext(code,ctx),setNow:v=>{now=v}};
 }
@@ -88,4 +88,33 @@ test('streak uses local calendar days and handles month and year boundaries',()=
   assert.equal(h.run('loadStreak()'),1);
   h.run("write('kiai.streak.v1',{lastDate:localDayKey(new Date(),-1),count:3});incrementStreak()");
   assert.equal(h.run('loadStreak()'),4);
+});
+
+test('coach corrections survive reload and clearing persists locally',()=>{
+  const storage=new Map(),h=makeHarness(storage);
+  h.run("session={date:1,tech:'guardia',source:'webcam',frames:2,sum:140,coachIssues:new Map([['codoI',{key:'codoI',delta:30}]])};finish()");
+  assert.equal(h.run('CoachIA.getHistorial().length'),1);
+  const reopened=makeHarness(storage);
+  assert.equal(reopened.run('CoachIA.getHistorial().length'),1);
+  assert.equal(reopened.run('CoachIA.getHistorial()[0].score'),70);
+  assert.equal(reopened.run('CoachIA.getHistorial()[0].timestamp'),h.run('CoachIA.getHistorial()[0].timestamp'));
+  reopened.run("CoachIA.importarDatos({historialFeedback:[{tecnica:'guardia',feedback:'Diferencia',correcciones:['Codo'],timestamp:1234}]})");
+  assert.equal(reopened.run('CoachIA.getHistorial()[0].timestamp'),1234);
+  reopened.nodes.get('coach-ia-clear').onclick();
+  assert.equal(makeHarness(storage).run('CoachIA.getHistorial().length'),0);
+});
+
+test('cancelling coach history deletion preserves corrections',()=>{
+  const h=makeHarness();
+  h.run("CoachIA.agregarFeedback({tecnica:'guardia',feedback:'Diferencia',correcciones:['Codo']});persistCoachHistory();confirm=()=>false");
+  h.nodes.get('coach-ia-clear').onclick();
+  assert.equal(h.run('CoachIA.getHistorial().length'),1);
+});
+
+test('failed persistent coach deletion retains the existing corrections',()=>{
+  const h=makeHarness();
+  h.run("CoachIA.agregarFeedback({tecnica:'guardia',feedback:'Diferencia',correcciones:['Codo']});persistCoachHistory();window.failWrite=true");
+  h.nodes.get('coach-ia-clear').onclick();
+  assert.equal(h.run('CoachIA.getHistorial().length'),1);
+  assert.match(h.nodes.get('status').textContent,/conserva/);
 });

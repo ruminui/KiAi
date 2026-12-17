@@ -75,7 +75,12 @@ const CoachIA = {
   exportarDatos() { return { historialFeedback:copy(history), modo:'local' }; },
   importarDatos(data) {
     if (!data || !Array.isArray(data.historialFeedback)) throw new Error('Historial inválido');
-    history = data.historialFeedback.slice(-MAX_HISTORY).map(normalize).filter(Boolean);
+    history = data.historialFeedback.slice(-MAX_HISTORY).map(input => {
+      const entry = normalize(input);
+      if (!entry) return null;
+      if (Number.isFinite(input.timestamp) && input.timestamp >= 0 && input.timestamp <= 8640000000000000) entry.timestamp = input.timestamp;
+      return entry;
+    }).filter(Boolean);
     latest = null;
     return this;
   }
