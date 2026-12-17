@@ -68,7 +68,7 @@
 ### 🔴 BLOQUEAN SUBMIT (Debe estar TODO listo)
 - [ ] Video recorded (≤30s, MP4, 1080p) — **Owner: Jorge + OpenCode** | **19 Dic**
 - [ ] Video uploaded to Merry Shipmas submission platform — **Owner: DJ Scihacker** | **20 Dic 07:59 UTC**
-- [ ] Repository public: `ruminui/KiAi` (main + agentverse + powerup-coach-ia branches) — **Owner: OpenCode** | **18 Dic**
+- [ ] Repository public: `ruminui/KiAi` (main + agentverse + powerup-coach-ia + dj-scihacker/shipmas-2025-submission branches) — ✅ **DONE** (all branches in origin)
 - [ ] License: Apache-2.0 with `LICENSE`, `NOTICE`, `CHECKLIST-PI.md` — ✅ **DONE** (commit `af1e3c0`)
 - [ ] README: Badges, donation buttons, setup instructions — ✅ **DONE**
 - [ ] Desktop: `KiAi.exe` builds, runs, camera works — ✅ **DONE** (build SUCCESS)
