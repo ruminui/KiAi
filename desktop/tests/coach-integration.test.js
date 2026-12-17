@@ -78,3 +78,16 @@ test('replacement and decoder failure revoke each object exactly once',()=>{
   assert.match(h.nodes.get('referenceEmpty').textContent,/formato/);
   h.run('clearReferenceVideo()');assert.equal(h.revoked.length,2);
 });
+
+test('home avatar and selected discipline are explicit local preferences',()=>{
+ const h=makeHarness();
+ assert.equal(h.nodes.get('avatarKai').attrs['aria-pressed'],'true');
+ h.nodes.get('avatarRei').onclick();h.nodes.get('disciplineDance').onclick();
+ assert.equal(h.nodes.get('avatarRei').attrs['aria-pressed'],'true');
+ assert.match(h.nodes.get('homeGreeting').textContent,/Rei/);
+ assert.match(h.nodes.get('homeDisciplineStatus').textContent,/Práctica libre/);
+ assert.deepEqual(JSON.parse(h.ctx.localStorage.getItem('kiai.home.v1')),{avatar:'rei',discipline:'dance'});
+ assert.equal(h.run('active'),false);assert.equal(h.run('stream'),null);
+ h.run("chooseHomeAvatar('invalid');chooseHomeDiscipline('invalid')");
+ assert.equal(h.nodes.get('avatarRei').attrs['aria-pressed'],'true');
+});
