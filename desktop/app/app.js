@@ -10,10 +10,10 @@ function cancelCalibration(message=""){calibration=null;$("calStatus").textConte
 function mirror(){document.querySelector(".viewport").classList.toggle("mirror",sourceKind==="webcam"&&$("mirror").checked)}
 async function devices(){try{if(!navigator.mediaDevices?.enumerateDevices)throw Error("Cámara no disponible");let old=$("device").value;let list=await navigator.mediaDevices.enumerateDevices();$("device").replaceChildren(new Option("Cámara predeterminada",""));for(const d of list.filter(d=>d.kind==="videoinput"&&d.deviceId))$("device").append(new Option(d.label||"Cámara "+$("device").length,d.deviceId));if([...$("device").options].some(o=>o.value===old))$("device").value=old;}catch(e){$("status").textContent=e.message}}
 const say=t=>{if($('voice').checked&&window.speechSynthesis&&performance.now()-lastSpeak>3500){lastSpeak=performance.now();let u=new SpeechSynthesisUtterance(t);u.lang='es-AR';speechSynthesis.cancel();speechSynthesis.speak(u)}};
-function refresh(){if(window.speechSynthesis)speechSynthesis.cancel();$('tracking').textContent='Sin medición actual';epoch++;U.reset();let ref=refs[$('tech').value];$('refStatus').textContent=ref?'Referencia guardada: '+new Date(ref.date).toLocaleString():'Sin referencia. Usá una postura aprobada por un instructor.';current={};$('angles').replaceChildren();cancelCalibration();$('deleteRef').disabled=!ref;$('capture').disabled=true;stable.reset();$('score').textContent='—';$('feedback').textContent='Esperando una postura visible.';}
+function refresh(){updateTechniqueProgress($('tech').value,null);if(window.speechSynthesis)speechSynthesis.cancel();$('tracking').textContent='Sin medición actual';epoch++;U.reset();let ref=refs[$('tech').value];$('refStatus').textContent=ref?'Referencia guardada: '+new Date(ref.date).toLocaleString():'Sin referencia. Usá una postura aprobada por un instructor.';current={};$('angles').replaceChildren();cancelCalibration();$('deleteRef').disabled=!ref;$('capture').disabled=true;stable.reset();$('score').textContent='—';$('feedback').textContent='Esperando una postura visible.';}
 function showHistory(){$('history').replaceChildren();if(!history.length){$('history').textContent='Sin sesiones todavía.';return}for(const s of history.slice(0,12)){let d=document.createElement('div');d.className='historyline';d.textContent=`${new Date(s.date).toLocaleString()} · ${s.tech} · ${s.frames} muestras · similitud media ${s.score??'—'} · ${s.source}`;$('history').append(d)}}
 function finish(){if(!session)return;if(!session.frames){session=null;return;}history.unshift({date:session.date,tech:session.tech,frames:session.frames,score:session.frames?Math.round(session.sum/session.frames):null,source:session.source});history=history.slice(0,100);if(!write('kiai.history.v1',history))$('historyNotice').textContent='No se guardó en disco. Exportá el historial antes de cerrar.';session=null;showHistory()}
-function clearFrame(){if(window.speechSynthesis)speechSynthesis.cancel();epoch++;U.reset("Medición interrumpida. Volvé a la posición inicial.");current={};lastResult=0;cancelCalibration();stable.reset();$('capture').disabled=true;$('score').textContent='—';$('angles').replaceChildren();$('feedback').textContent='Sin medición válida.';$('tracking').textContent='Sin señal';ctx.clearRect(0,0,canvas.width,canvas.height)}
+function clearFrame(){updateTechniqueProgress($('tech').value,null);if(window.speechSynthesis)speechSynthesis.cancel();epoch++;U.reset("Medición interrumpida. Volvé a la posición inicial.");current={};lastResult=0;cancelCalibration();stable.reset();$('capture').disabled=true;$('score').textContent='—';$('angles').replaceChildren();$('feedback').textContent='Sin medición válida.';$('tracking').textContent='Sin señal';ctx.clearRect(0,0,canvas.width,canvas.height)}
 function stop(){U.finish();generation++;active=false;sourceKind=null;mirror();$('timeline').hidden=true;cancelAnimationFrame(raf);if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;video.pause();video.srcObject=null;video.removeAttribute('src');video.load();if(url)URL.revokeObjectURL(url);url=null;finish();clearFrame();$('empty').hidden=false;$('stop').disabled=true;$('pause').disabled=true;$('pause').textContent='Pausar';$('status').textContent='Sesión detenida';if(window.speechSynthesis)speechSynthesis.cancel()}
 function deadline(task,ms,message){let timer;return Promise.race([task,new Promise((_,reject)=>{timer=setTimeout(()=>reject(Error(message)),ms)})]).finally(()=>clearTimeout(timer))}
 async function model(){if(pose)return pose;if(loading)return loading;loading=(async()=>{if(!window.Pose){await new Promise((resolve,reject)=>{let s=document.createElement('script');s.src=VENDOR+'pose.js';let timer=setTimeout(()=>{s.remove();reject(new Error('Tiempo de carga agotado'))},25000);s.onload=()=>{clearTimeout(timer);resolve()};s.onerror=()=>{clearTimeout(timer);s.remove();reject(new Error('No se pudo cargar MediaPipe'))};document.head.append(s)})}let p=new Pose({locateFile:f=>VENDOR+f});p.setOptions({modelComplexity:1,smoothLandmarks:true,enableSegmentation:false,minDetectionConfidence:.65,minTrackingConfidence:.65});p.onResults(r=>{if(pose===p)results(r)});await deadline(Promise.resolve().then(()=>p.initialize()),25000,'El motor no terminó de inicializarse');pose=p;return p})();try{return await loading}finally{loading=null}}
@@ -25,7 +25,7 @@ function renderMeasurements(tech,ref=null){
  $('angles').replaceChildren();
  for(const row of model.rows){const d=document.createElement('div'),name=document.createElement('span'),value=document.createElement('span');d.className='angle';d.dataset.state=row.state;name.textContent=E.LABELS[row.key];value.textContent=row.value===null?'No visible':Math.round(row.value)+'°';if(row.delta!==null){const n=Math.round(row.delta);value.textContent+=' / ref. '+Math.round(row.target)+'° ('+(n>0?'+':'')+n+'°)'}d.append(name,value);$('angles').append(d)}
 }
-function results(r){if(!active||video.paused||video.seeking||(frameGeneration!==generation||frameEpoch!==epoch))return;lastResult=performance.now();current=E.measure(r.poseWorldLandmarks,r.poseLandmarks);draw(r.poseLandmarks);const tech=$('tech').value,keys=E.TECH[tech];if(!E.complete(current,tech)&&window.speechSynthesis)speechSynthesis.cancel();if($('mode').value==='motion'){renderMeasurements(tech);U.frame(current,frameTime,sourceKind,say);return}$('capture').disabled=!!calibration||!E.complete(current,tech);if(calibration){if(performance.now()-calStart>15000){cancelCalibration('Calibración vencida: mantené una postura visible y estable.')}else{let angles=calibration.add(current);$('calStatus').textContent=`Calibrando: ${calibration.frames.length}/12 muestras estables`;if(angles){let next={...refs,[tech]:{angles,date:Date.now()}};if(write('kiai.refs.v1',next)){refs=next;refresh();$('calStatus').textContent='Referencia calibrada.';return;}else cancelCalibration('No se pudo guardar la referencia.');}}}renderMeasurements(tech,calibration?null:refs[tech]?.angles);if(calibration){$('score').textContent='—';$('feedback').textContent='Calibración en curso: todavía no se evalúa la similitud.';stable.reset();return}let res=E.compare(current,refs[tech]?.angles,tech,Number($('tolerance').value));$('score').textContent=res.score===null?'—':String(res.score);let issue=stable.update(res,performance.now());if(res.state==='reference')$('feedback').textContent='Guardá una referencia para comparar.';else if(res.state==='visibility')$('feedback').textContent='No se ven todos los puntos requeridos. Reencuadrá: '+E.jointRows(current,null,tech).rows.filter(r=>r.state==='missing').map(r=>E.LABELS[r.key]).join(', ')+'.';else{if(session&&!calibration){session.frames++;session.sum+=res.score}$('feedback').textContent=issue?`Revisá ${E.LABELS[issue.key]}: diferencia de ${Math.round(Math.abs(issue.delta))}°. Volvé a la postura de referencia.`:res.issues.length?'Detectando diferencias…':'Postura próxima a la referencia.';if(issue)say(E.LABELS[issue.key]+': diferencia de '+Math.round(Math.abs(issue.delta))+' grados respecto a tu referencia.')}}
+function results(r){if(!active||video.paused||video.seeking||(frameGeneration!==generation||frameEpoch!==epoch))return;lastResult=performance.now();current=E.measure(r?.poseWorldLandmarks,r?.poseLandmarks);draw(r?.poseLandmarks);const tech=$('tech').value,keys=E.TECH[tech];if(!E.complete(current,tech)&&window.speechSynthesis)speechSynthesis.cancel();if($('mode').value==='motion'){updateTechniqueProgress(tech,null);renderMeasurements(tech);U.frame(current,frameTime,sourceKind,say);return}$('capture').disabled=!!calibration||!E.complete(current,tech);if(calibration){if(performance.now()-calStart>15000){cancelCalibration('Calibración vencida: mantené una postura visible y estable.')}else{let angles=calibration.add(current);$('calStatus').textContent=`Calibrando: ${calibration.frames.length}/12 muestras estables`;if(angles){let next={...refs,[tech]:{angles,date:Date.now()}};if(write('kiai.refs.v1',next)){refs=next;refresh();$('calStatus').textContent='Referencia calibrada.';return;}else cancelCalibration('No se pudo guardar la referencia.');}}}renderMeasurements(tech,calibration?null:refs[tech]?.angles);if(calibration){updateTechniqueProgress(tech,null);$('score').textContent='—';$('feedback').textContent='Calibración en curso: todavía no se evalúa la similitud.';stable.reset();return}let res=E.compare(current,refs[tech]?.angles,tech,Number($('tolerance').value));$('score').textContent=res.score===null?'—':String(res.score);let issue=stable.update(res,performance.now());updateTechniqueProgress(tech,res.score);if(session&&res.state==='ok'&&issue){session.coachIssues??=new Map();const prev=session.coachIssues.get(issue.key);if(!prev||Math.abs(issue.delta)>Math.abs(prev.delta))session.coachIssues.set(issue.key,{...issue});}if(res.state==='reference')$('feedback').textContent='Guardá una referencia para comparar.';else if(res.state==='visibility')$('feedback').textContent='No se ven todos los puntos requeridos. Reencuadrá: '+E.jointRows(current,null,tech).rows.filter(r=>r.state==='missing').map(r=>E.LABELS[r.key]).join(', ')+'.';else{if(session&&!calibration){session.frames++;session.sum+=res.score}$('feedback').textContent=issue?`Revisá ${E.LABELS[issue.key]}: diferencia de ${Math.round(Math.abs(issue.delta))}°. Volvé a la postura de referencia.`:res.issues.length?'Detectando diferencias…':'Postura próxima a la referencia.';if(issue)say(E.LABELS[issue.key]+': diferencia de '+Math.round(Math.abs(issue.delta))+' grados respecto a tu referencia.')}}
 async function tick(g){if(!active||g!==generation)return;if(lastResult&&performance.now()-lastResult>1000)clearFrame();if(!busy&&video.readyState>=2&&!video.paused&&video.currentTime!==lastFrame){lastFrame=video.currentTime;busy=true;frameGeneration=g;frameEpoch=epoch;frameTime=video.currentTime*1000;const engine=pose;const stale=setTimeout(()=>{if(active&&g===generation&&frameEpoch===epoch)clearFrame()},1000);try{await deadline(Promise.resolve().then(()=>engine.send({image:video})),8000,'Motor sin respuesta. Volvé a activar la cámara o el video.')}catch(e){if(pose===engine){pose=null;if(active){stop();$('status').textContent='Error de inferencia: '+e.message}}}finally{clearTimeout(stale);busy=false}}if(active&&g===generation)raf=requestAnimationFrame(()=>tick(g))}
 async function start(source,file){stop();const g=generation;$('status').textContent='Preparando motor…';$('stop').disabled=false;try{await model();if(g!==generation)return;if(source==='webcam'){if(!navigator.mediaDevices?.getUserMedia)throw Error('Cámara no disponible: abrí KiAi desde su ejecutable y verificá los permisos de Edge o Chrome.');let s=await navigator.mediaDevices.getUserMedia({audio:false,video:{width:{ideal:1280},height:{ideal:720},...($('device').value?{deviceId:{exact:$('device').value}}:{})}});if(g!==generation){s.getTracks().forEach(t=>t.stop());return}stream=s;video.srcObject=s;for(const t of s.getVideoTracks())t.addEventListener('ended',()=>{if(g===generation){stop();$('status').textContent='Cámara desconectada';}});devices()}else{url=URL.createObjectURL(file);video.src=url}await video.play();if(g!==generation)return;canvas.width=video.videoWidth;canvas.height=video.videoHeight;$('empty').hidden=true;active=true;sourceKind=source;mirror();$('timeline').hidden=source!=='video';lastFrame=-1;session={date:Date.now(),tech:$('tech').value,source,frames:0,sum:0};$('status').textContent='Sesión activa';$('pause').disabled=false;$('stop').disabled=false;tick(g)}catch(e){if(g===generation){stop();$('status').textContent='No se pudo iniciar: '+(e.name==='NotAllowedError'?'Permiso de cámara denegado. Revisá permisos del navegador y de Windows.':e.name==='NotFoundError'?'No se encontró una cámara compatible.':e.message)}}}
 $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.files[0];if(f)start('video',f);e.target.value=''};$('stop').onclick=stop;$('pause').onclick=async()=>{if(!active)return;if(video.paused){try{await video.play();lastFrame=-1;$('pause').textContent='Pausar'}catch(e){$('status').textContent=e.message}}else{video.pause();clearFrame();$('pause').textContent='Reanudar';stable.reset();if(window.speechSynthesis)speechSynthesis.cancel()}};video.onended=()=>{if(active)stop()};$('tech').onchange=()=>{U.finish();if(session){let source=session.source;finish();session={date:Date.now(),tech:$('tech').value,source,frames:0,sum:0}}refresh()};$('mode').onchange=()=>{U.finish();if(session){let source=session.source;finish();session={date:Date.now(),tech:$('tech').value,source,frames:0,sum:0}}refresh();};window.addEventListener('kiai-stop',stop);$('capture').onclick=()=>{let t=$('tech').value;if(!active||video.paused||performance.now()-lastResult>1000||!E.complete(current,t))return;if(refs[t]&&!confirm('¿Reemplazar la referencia guardada?'))return;if(session){let source=session.source;finish();session={date:Date.now(),tech:t,source,frames:0,sum:0}}if(window.speechSynthesis)speechSynthesis.cancel();stable.reset();calibration=new E.Calibration(t);calStart=performance.now();$('capture').disabled=true;$('calStatus').textContent='Mantené la postura sin forzarla.';};$('deleteRef').onclick=()=>{let t=$('tech').value;if(!refs[t]||!confirm('¿Quitar esta referencia?'))return;let next={...refs};delete next[t];if(write('kiai.refs.v1',next)){refs=next;refresh()}};$('devices').onclick=devices;$('mirror').onchange=mirror;$('tolerance').onchange=()=>{if(session){let source=session.source;finish();session={date:Date.now(),tech:$('tech').value,source,frames:0,sum:0}}stable.reset();$('score').textContent='—';};$('voice').onchange=()=>{if(!$('voice').checked&&window.speechSynthesis)speechSynthesis.cancel()};$('seek').oninput=()=>{if(sourceKind==='video'&&Number.isFinite(video.duration)){clearFrame();video.currentTime=video.duration*Number($('seek').value)/1000}};video.ontimeupdate=()=>{if(sourceKind==='video'&&Number.isFinite(video.duration)&&video.duration>0){$('seek').value=Math.round(1000*video.currentTime/video.duration);let seconds=Math.floor(video.currentTime);$('clock').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')}};for(const [label,input] of [['fileLabel','file'],['importLabel','import']])$(label).onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();$(input).click()}};$('import').onchange=async e=>{let f=e.target.files[0];e.target.value='';if(!f)return;try{if(f.size>1000000)throw Error('Respaldo demasiado grande');let data=JSON.parse(await f.text());if(!E.validBackup(data))throw Error('Formato de respaldo inválido');if(!confirm('¿Reemplazar las referencias e historial locales? Exportá antes si querés conservarlos.'))return;stop();let before={refs,history};if(!write('kiai.refs.v1',data.references)||!write('kiai.history.v1',data.history)){write('kiai.refs.v1',before.refs);write('kiai.history.v1',before.history);throw Error('No se pudo restaurar el respaldo')}refs=data.references;history=data.history;refresh();showHistory();$('status').textContent='Respaldo importado'}catch(err){$('status').textContent=err.message}};$('export').onclick=()=>{let u=URL.createObjectURL(new Blob([JSON.stringify({schema:2,history,references:refs},null,2)],{type:'application/json'}));let a=document.createElement('a');a.href=u;a.download='KiAi-historial.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),1000)};$('clearHistory').onclick=()=>{if(!confirm('¿Borrar el historial de posturas, incluida la sesión actual? Las referencias se conservan. Exportá primero si querés una copia.'))return;stop();if(write('kiai.history.v1',[])){history=[];showHistory();$('historyNotice').textContent='Historial de posturas borrado. Referencias conservadas.'}else $('historyNotice').textContent='No se pudo borrar el historial; se conserva la copia disponible.'};window.addEventListener('pagehide',stop);showHistory();refresh();devices();
@@ -83,23 +83,13 @@ $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.fi
     const bar = $('techniqueProgressBar');
     const container = $('techniqueProgress');
     if (bar && container) {
-      bar.style.width = Math.max(0, Math.min(100, percent)) + '%';
-      container.setAttribute('aria-valuenow', Math.round(percent));
+      const valid = Number.isFinite(percent);
+      const value = valid ? Math.max(0, Math.min(100, percent)) : 0;
+      bar.style.width = value + '%';
+      if(valid) container.setAttribute('aria-valuenow', Math.round(value));
+      else container.removeAttribute('aria-valuenow');
     }
   }
-
-  // Streak se maneja en el finish unificado (ver Coach IA section)
-  // Actualizar barra de progreso basada en el score actual de E.compare
-  const originalResults2 = results;
-  results = function(r) {
-    originalResults2.call(this, r);
-    
-    // Actualizar barra de progreso de técnica con score REAL de E.compare
-    if (active && typeof r.score === 'number') {
-      const tech = $('tech').value;
-      updateTechniqueProgress(tech, r.score);
-    }
-  };
 
   // Micro-feedback visual en viewport al detectar keypoints válidos
   const originalDraw = draw;
@@ -115,212 +105,101 @@ $('camera').onclick=()=>start('webcam');$('file').onchange=e=>{let f=e.target.fi
     }
   };
 
-// ─── Coach IA Integration (100% LOCAL) ────────────────────────────────────────
+// Coach local: una entrada por sesión con diferencias sostenidas reales.
 const CoachIA = window.CoachIA;
-
-// Inicializar Coach IA (solo modo local)
-CoachIA.inicializar({ modo: 'local' });
-
-// Elementos del Coach IA (sin API key, sin selector de modo)
-const coachIAStatus = $('coach-ia-status');
-const coachIAStatusText = $('coach-ia-status-text');
-const coachIAAnalyzeBtn = $('coach-ia-analyze');
-const coachIAClearBtn = $('coach-ia-clear');
-const coachIAAnalysisDiv = $('coach-ia-analysis');
-const coachIAAnalysisTime = $('analysis-time');
-const coachIAAnalysisCount = $('analysis-feedback-count');
-
-// Inicializar UI (solo modo local)
-function actualizarUIModoCoachIA() {
-  coachIAStatus.className = 'coach-ia-status local';
-  coachIAStatusText.textContent = 'Modo Local (Offline, $0) — Listo';
+CoachIA.inicializar();
+const analysisDiv = $('coach-ia-analysis');
+const analyzeBtn = $('coach-ia-analyze');
+function textNode(tag, text, className) {
+  const el=document.createElement(tag);
+  if(className) el.className=className;
+  el.textContent=text;
+  return el;
 }
-
-// Inicializar UI
-actualizarUIModoCoachIA();
-
-// Event listeners Coach IA
-$('coach-ia-analyze').onclick = async () => {
-  const btn = $('coach-ia-analyze');
-  btn.disabled = true;
-  btn.innerHTML = '<span class="coach-ia-spinner"></span> Analizando...';
-  
-  try {
-    const resultado = await CoachIA.analizar();
-    renderizarAnalisisCoachIA(resultado);
-    $('status').textContent = `Análisis local completado en ${resultado.tiempoMs}ms`;
-  } catch (e) {
-    console.error('[CoachIA] Error:', e);
-    $('status').textContent = 'Error en análisis: ' + e.message;
-  } finally {
-    btn.disabled = false;
-    btn.innerHTML = '🔍 Analizar y Priorizar';
+function renderizarListaFeedbackCoachIA() {
+  const list=$('coach-ia-feedback-list');
+  const hist=CoachIA.getHistorial().slice(-10).reverse();
+  list.replaceChildren();
+  if(!hist.length) {
+    list.append(textNode('p','No hay diferencias sostenidas registradas todavía.','coach-ia-empty-text'));
+    return;
   }
+  for(const fb of hist) {
+    const item=document.createElement('div');
+    item.className='coach-ia-feedback-item';
+    item.append(textNode('div',fb.tecnica+' · '+new Date(fb.timestamp).toLocaleTimeString(),'feedback-meta'));
+    item.append(textNode('div',fb.feedback,'feedback-text'));
+    list.append(item);
+  }
+}
+function renderizarAnalisisCoachIA(res) {
+  analysisDiv.style.display='block';
+  $('analysis-mode').textContent='Modo: reglas locales';
+  $('analysis-time').textContent='Tiempo: '+res.tiempoMs+'ms';
+  $('analysis-feedback-count').textContent='Sesiones: '+res.totalFeedback;
+  const list=$('coach-ia-temas');
+  list.replaceChildren();
+  for(const t of res.temas) {
+    const card=document.createElement('div');
+    card.className='coach-ia-tema prioridad-'+t.prioridad;
+    card.append(textNode('strong',t.tema+' · '+t.frecuencia+' sesión(es)'));
+    const ul=document.createElement('ul');
+    ul.className='coach-ia-tema-correcciones';
+    for(const c of t.correcciones) ul.append(textNode('li',c));
+    card.append(ul);
+    list.append(card);
+  }
+  $('coach-ia-resumen').textContent=res.resumen;
+}
+analyzeBtn.onclick=async()=>{
+  analyzeBtn.disabled=true;
+  try { renderizarAnalisisCoachIA(await CoachIA.analizar()); }
+  catch { $('status').textContent='No se pudo analizar la sesión.'; }
+  finally { analyzeBtn.disabled=false; }
 };
-
-$('coach-ia-clear').onclick = () => {
+$('coach-ia-clear').onclick=()=>{
   CoachIA.limpiarHistorial();
   renderizarListaFeedbackCoachIA();
-  $('coach-ia-analysis').style.display = 'none';
-  $('status').textContent = 'Historial de Coach IA limpiado';
+  analysisDiv.style.display='none';
 };
-
-// Funciones de renderizado Coach IA
-function renderizarListaFeedbackCoachIA() {
-  const historial = CoachIA.getHistorial();
-  const lista = $('coach-ia-feedback-list');
-  
-  if (historial.length === 0) {
-    lista.innerHTML = `
-      <div class="coach-ia-empty">
-        <div class="coach-ia-empty-icon">📝</div>
-        <p class="coach-ia-empty-text">No hay feedback aún. Las correcciones de sesión se acumulan aquí.</p>
-      </div>
-    `;
-    return;
-  }
-  
-  lista.innerHTML = historial.slice(-10).reverse().map(fb => `
-    <div class="coach-ia-feedback-item">
-      <div class="feedback-meta">
-        <span>${fb.tecnica}</span>
-        <span>${fb.modo}</span>
-        <span>${new Date(fb.timestamp).toLocaleTimeString()}</span>
-      </div>
-      <div class="feedback-text">${fb.feedback}</div>
-    </div>
-  `).join('');
-}
-
-function renderizarAnalisisCoachIA(resultado) {
-  if (!resultado) return;
-  
-  const analysisDiv = $('coach-ia-analysis');
-  analysisDiv.style.display = 'block';
-  
-  $('analysis-time').textContent = `Tiempo: ${resultado.tiempoMs}ms`;
-  $('analysis-feedback-count').textContent = `Feedback: ${resultado.totalFeedback || 0}`;
-
-  const temasDiv = $('coach-ia-temas');
-  const resumenDiv = $('coach-ia-resumen');
-  
-  if (resultado.temas && resultado.temas.length > 0) {
-    temasDiv.innerHTML = resultado.temas.map((tema, idx) => `
-      <div class="coach-ia-tema prioridad-${tema.prioridad || idx + 1}">
-        <div class="coach-ia-tema-header">
-          <div class="coach-ia-tema-nombre">
-            <span class="coach-ia-tema-label">${tema.tema}</span>
-            <div class="coach-ia-tema-badges">
-              <span class="coach-ia-badge frecuencia">${tema.frecuencia} menciones</span>
-              <span class="coach-ia-badge severidad-${tema.severidad}">${tema.severidad}</span>
-            </div>
-          </div>
-          <span class="coach-ia-tema-prioridad">Prioridad #${tema.prioridad}</span>
-        </div>
-        <ul class="coach-ia-tema-correcciones">
-          ${(tema.correcciones || []).map(c => `<li>${c}</li>`).join('')}
-        </ul>
-      </div>
-    `).join('');
-  } else {
-    temasDiv.innerHTML = '<p style="color:#888; text-align:center; padding:20px;">No se detectaron temas con feedback suficiente</p>';
-  }
-
-  if (resultado.resumen) {
-    $('coach-ia-resumen').innerHTML = `<strong>Resumen:</strong> ${resultado.resumen}`;
-    $('coach-ia-resumen').style.display = 'block';
-  } else {
-    $('coach-ia-resumen').style.display = 'none';
-  }
-}
-
-// Función para agregar feedback automáticamente desde las sesiones (usa E.compare real)
-function agregarFeedbackDesdeSesion(tech, feedback, correcciones, score) {
-  if (!feedback || !feedback.trim()) return;
-  
-  CoachIA.agregarFeedback({
-    tecnica: tech,
-    modo: 'local',
-    feedback: feedback,
-    correcciones: Array.isArray(correcciones) ? correcciones : [correcciones].filter(Boolean),
-    score: score,
-    fuente: 'sesion'
-  });
-  
-  // Actualizar UI si el panel está visible
-  const lista = $('coach-ia-feedback-list');
-  if (lista) renderizarListaFeedbackCoachIA();
-}
-
-// Interceptar finish para agregar feedback de sesión completa (score real de E.compare)
-const originalFinish = finish;
-finish = function() {
-  if (session && session.frames > 0) {
-    const tech = session.tech;
-    // Score REAL calculado por E.compare (promedio de scores por frame)
-    const score = session.frames ? Math.round(session.sum / session.frames) : null;
-    
-    if (score !== null && score >= 0) {
-      const feedback = `Sesión de ${tech} — Score promedio: ${score}`;
-      const correcciones = [];
-      agregarFeedbackDesdeSesion(tech, feedback, correcciones, score);
+const originalFinish=finish;
+finish=function(){
+  if(session&&session.frames>0){
+    const score=Math.round(session.sum/session.frames);
+    if(Number.isFinite(score)&&score>=70)incrementStreak();
+    const corrections=[...(session.coachIssues||new Map()).values()]
+      .map(i=>'Revisá '+E.LABELS[i.key]+': diferencia de '+Math.round(Math.abs(i.delta))+'° respecto a tu referencia.');
+    if(corrections.length){
+      CoachIA.agregarFeedback({
+        tecnica:session.tech,modo:'static',score,correcciones:corrections,
+        feedback:session.tech+': '+corrections.length+' diferencia(s) sostenida(s); similitud media '+score+'/100.'
+      });
+      renderizarListaFeedbackCoachIA();
+      analysisDiv.style.display='none';
     }
   }
-  return originalFinish.apply(this, arguments);
+  return originalFinish.apply(this,arguments);
 };
+renderizarListaFeedbackCoachIA();
 
-// Interceptar results para capturar issues REALES de E.compare
-const originalResults = results;
-results = function(r) {
-  originalResults.call(this, r);
-  
-  // Capturar issues REALES de E.compare para Coach IA
-  if (active && r && r.issues && r.issues.length > 0) {
-    const tech = $('tech').value;
-    // Score REAL del último E.compare
-    const score = typeof r.score === 'number' ? r.score : null;
-    
-    r.issues.forEach(issue => {
-      const feedback = `${tech}: ${E.LABELS[issue.key]} diferencia de ${Math.round(Math.abs(issue.delta))}°`;
-      const correccion = `Revisá ${E.LABELS[issue.key]}: diferencia de ${Math.round(Math.abs(issue.delta))}°`;
-      agregarFeedbackDesdeSesion(tech, feedback, [correccion], score);
-    });
-  }
-};
-
-// Reference video mapping (local files in /vendor/reference/)
+// Optional local reference videos. Fall back to the existing schematic guide.
 const referenceVideos=Object.freeze({
-  guardia:'/vendor/reference/guardia.webm',
-  jab:'/vendor/reference/jab.webm',
-  cross:'/vendor/reference/cross.webm',
-  patada:'/vendor/reference/patada.webm',
-  bloqueo:'/vendor/reference/bloqueo.webm',
-  postura:'/vendor/reference/postura.webm'
+  guardia:'/vendor/reference/guardia.webm', jab:'/vendor/reference/jab.webm',
+  cross:'/vendor/reference/cross.webm', patada:'/vendor/reference/patada.webm',
+  bloqueo:'/vendor/reference/bloqueo.webm', postura:'/vendor/reference/postura.webm'
 });
-
-// Load reference video for selected technique
-function loadReferenceVideo(tech){
-  const refVideo=$('referenceVideo');
-  const refViewport=$('referenceViewport');
-  const refEmpty=$('referenceEmpty');
+function loadReferenceVideo(tech) {
+  const refVideo=$('referenceVideo'), refEmpty=$('referenceEmpty'), viewport=$('referenceViewport');
+  refVideo.pause();
+  refEmpty.hidden=false;
+  refEmpty.textContent='Si no hay video disponible, seguí el esquema orientativo de la guía.';
+  viewport.classList.remove('hidden');
   const src=referenceVideos[tech];
-  if(!src){
-    refViewport.classList.add('hidden');
-    return;
-  }
-  refVideo.src=src;
-  refVideo.load();
-  refVideo.onloadeddata=()=>{
-    refEmpty.hidden=true;
-    refViewport.classList.remove('hidden');
-  };
-  refVideo.onerror=()=>{
-    refEmpty.hidden=false;
-    refViewport.classList.add('hidden');
-    console.warn('[RefVideo] No se pudo cargar:',src);
-  };
+  refVideo.onloadeddata=()=>{refEmpty.hidden=true;};
+  refVideo.onerror=()=>{refEmpty.hidden=false;};
+  if(src){refVideo.src=src;refVideo.load();}
+  else {refVideo.removeAttribute('src');}
 }
-
 // Educational cues only; these are not numerical or instructor-approved references.
 const exerciseGuide=Object.freeze({
  guardia:['Guardia','Postura de preparación.','Ubicate de frente o de perfil según la referencia.','Mantené una posición cómoda, manos en guardia y rodillas sin bloquear.','Sostené la postura para calibrar.'],
