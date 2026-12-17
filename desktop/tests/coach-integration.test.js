@@ -11,18 +11,18 @@ function makeHarness(){
     append(...items){this.children.push(...items);}
     replaceChildren(...items){this.children=items;}
     setAttribute(k,v){this.attrs[k]=String(v)}
-    removeAttribute(k){delete this.attrs[k]}
+    removeAttribute(k){delete this.attrs[k];if(k==='src'){this.src='';this.currentSrc='';}}
     addEventListener(){}
     pause(){this.paused=true}
     load(){}
     getContext(){return {clearRect(){}}}
   }
   const nodes=new Map(ids.map(id=>[id,new Element(id)]));nodes.get('tech').value='guardia';nodes.get('mode').value='static';nodes.get('tolerance').value='18';
-  const data=new Map();let now=0;
-  const ctx={console,performance:{now:()=>now},document:{getElementById:id=>nodes.get(id)||null,createElement:()=>new Element(''),createElementNS:()=>new Element('')},navigator:{},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},setTimeout,clearTimeout,addEventListener(){},KiAiMotionUI:{reset(){},finish(){},frame(){}},Option:Element};
+  const data=new Map();let now=0;const created=[],revoked=[];
+  const ctx={console,URL:{createObjectURL:file=>{const url='blob:reference-'+(created.length+1);created.push({url,file});return url},revokeObjectURL:url=>revoked.push(url)},performance:{now:()=>now},document:{getElementById:id=>nodes.get(id)||null,createElement:()=>new Element(''),createElementNS:()=>new Element('')},navigator:{},localStorage:{getItem:k=>data.get(k)||null,setItem:(k,v)=>data.set(k,v)},setTimeout,clearTimeout,addEventListener(){},KiAiMotionUI:{reset(){},finish(){},frame(){}},Option:Element};
   ctx.window=ctx;vm.createContext(ctx);
   for(const file of ['engine.js','coach-ia.js','app.js'])vm.runInContext(src(file),ctx,{filename:file});
-  return {ctx,nodes,run:code=>vm.runInContext(code,ctx),setNow:v=>{now=v}};
+  return {ctx,nodes,created,revoked,run:code=>vm.runInContext(code,ctx),setNow:v=>{now=v}};
 }
 test('real app uses comparison score and emits one observed correction session',()=>{
   const h=makeHarness();
@@ -43,4 +43,38 @@ test('missing landmarks reset score and stale frames cannot emit findings',()=>{
   assert.equal(h.nodes.get('techniqueProgress').attrs['aria-valuenow'],undefined);
   h.run('frameGeneration=-1;results({});finish()');
   assert.equal(h.run('CoachIA.getHistorial().length'),0);
+});
+
+test('reference file uses one local blob, without changing measurement source or score',()=>{
+  const h=makeHarness();
+  h.run("session={frames:2,sum:120,tech:'guardia',source:'webcam'};sourceKind='webcam'; $('score').textContent='60';loadReferenceVideo({name:'sample.webm',size:123,type:'video/webm'})");
+  assert.equal(h.created.length,1);
+  const ref=h.nodes.get('referenceVideo'),old=h.nodes.get('video');
+  assert.equal(ref.src,h.created[0].url);assert.equal(old.src,undefined);assert.equal(ref.hidden,true);
+  ref.currentSrc=ref.src;ref.onloadedmetadata();
+  assert.equal(ref.hidden,false);assert.equal(h.nodes.get('referenceEmpty').hidden,true);
+  assert.equal(h.nodes.get('score').textContent,'60');
+  assert.equal(h.run('session.sum'),120);assert.equal(h.run('sourceKind'),'webcam');
+  h.nodes.get('removeReference').onclick();
+  assert.deepEqual(h.revoked,[h.created[0].url]);assert.equal(ref.src,'');
+  assert.equal(ref.hidden,true);assert.equal(h.nodes.get('removeReference').disabled,true);
+});
+test('invalid reference files do not create objects or alter scoring',()=>{
+  const h=makeHarness();
+  h.run("loadReferenceVideo({name:'bad.txt',size:32,type:'text/plain'})");
+  assert.equal(h.created.length,0);assert.match(h.nodes.get('referenceEmpty').textContent,/compatible/);
+  h.run("loadReferenceVideo({name:'bad.webm',size:0,type:'video/webm'})");
+  assert.equal(h.created.length,0);
+});
+test('replacement and decoder failure revoke each object exactly once',()=>{
+  const h=makeHarness();
+  h.run("loadReferenceVideo({name:'one.mp4',size:123,type:''})");
+  const ref=h.nodes.get('referenceVideo');const stale=ref.onloadedmetadata;
+  h.run("loadReferenceVideo({name:'two.webm',size:123,type:'video/webm'})");
+  assert.equal(h.created.length,2);assert.deepEqual(h.revoked,[h.created[0].url]);
+  stale();assert.equal(ref.hidden,true);
+  ref.currentSrc=ref.src;ref.onerror();
+  assert.deepEqual(h.revoked,h.created.map(i=>i.url));
+  assert.match(h.nodes.get('referenceEmpty').textContent,/formato/);
+  h.run('clearReferenceVideo()');assert.equal(h.revoked.length,2);
 });

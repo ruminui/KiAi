@@ -9,8 +9,9 @@ with sync_playwright() as w:
  b=w.chromium.launch(**({'executable_path':binary} if binary else {}),headless=True,args=['--no-sandbox'])
  p=b.new_page(viewport={'width':1440,'height':1000},accept_downloads=True)
  errors=[];p.on('pageerror',lambda e:errors.append(str(e)))
- p.set_content(re.sub(r'<script[^>]*></script>','',(root/'index.html').read_text(encoding='utf-8')).replace('<link rel="stylesheet" href="style.css">',''))
+ p.set_content(re.sub(r'<script[^>]*></script>','',(root/'index.html').read_text(encoding='utf-8')).replace('<link rel="stylesheet" href="style.css">','').replace('<link rel="stylesheet" href="coach-ia.css">',''))
  p.add_style_tag(content=(root/'style.css').read_text(encoding='utf-8'))
+ p.add_style_tag(content=(root/'coach-ia.css').read_text(encoding='utf-8'))
  p.evaluate("""()=>{const store=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>{if(window.failWrite)throw Error('storage failure');store.set(k,String(v))}}});window.confirm=()=>true;}""")
  for f in ['engine.js','motion.js','motion-ui.js','coach-ia.js','app.js']:p.add_script_tag(content=(root/f).read_text(encoding='utf-8'))
  assert p.locator('#guideTitle').inner_text()=='Guardia';assert p.locator('#guideSteps li').count()==3;print('PASS initial guide');
@@ -31,6 +32,9 @@ with sync_playwright() as w:
  p.wait_for_function("document.getElementById('analysis-mode').textContent.includes('reglas locales')")
  assert p.locator('#coach-ia-temas').inner_text().strip()
  print('PASS real Coach session, comparison score and analysis')
+ # Evidence screenshots contain synthetic test values only, never webcam footage.
+ evidence=root.parent/'dist';evidence.mkdir(exist_ok=True)
+ p.screenshot(path=str(evidence/'KiAi-Coach-synthetic.png'),full_page=True)
  p.evaluate("""()=>{ stable.reset(); session={date:2,tech:'guardia',source:'video',frames:0,sum:0};
  E.measure=()=>Object.fromEntries(E.TECH.guardia.map(k=>[k,100]));
  results({}); finish(); }""")
@@ -65,6 +69,35 @@ with sync_playwright() as w:
   assert p.locator('#score').inner_text()=='—'
  print('PASS six exercise schematics, navigation and grading isolation')
  p.select_option('#tech','jab');assert p.locator('#guidePhase').inner_text().startswith('1/3');print('PASS changing technique resets guide phase')
+ # Local reference is separate from the source video and never causes a network request.
+ assert p.locator('#referenceEmpty').is_visible() and p.locator('#removeReference').is_disabled()
+ assert p.locator('#referenceVideo').get_attribute('src') is None
+ p.evaluate("""async()=>{const c=document.createElement('canvas');c.width=64;c.height=64;
+ const context=c.getContext('2d');context.fillStyle='#808080';context.fillRect(0,0,64,64);
+ const stream=c.captureStream(10);const recorder=new MediaRecorder(stream,{mimeType:'video/webm'});
+ const chunks=[];recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};
+ await new Promise(resolve=>{recorder.onstop=resolve;recorder.start();setTimeout(()=>{context.fillStyle='#ffffff';context.fillRect(0,0,64,64)},120);setTimeout(()=>recorder.stop(),350)});
+ stream.getTracks().forEach(t=>t.stop());
+ const dt=new DataTransfer();dt.items.add(new File(chunks,'synthetic-reference.webm',{type:'video/webm'}));
+ const input=$('referenceFile');input.files=dt.files;input.dispatchEvent(new Event('change'));}""")
+ p.wait_for_function("!document.getElementById('referenceVideo').hidden")
+ assert p.locator('#referenceVideo').get_attribute('src').startswith('blob:')
+ assert p.locator('#referenceVideo').get_attribute('controls') is not None
+ assert p.locator('#video').get_attribute('src') is None
+ assert p.locator('#score').inner_text()=='—'
+ assert not p.locator('#removeReference').is_disabled()
+ p.click('#removeReference')
+ assert p.locator('#referenceEmpty').is_visible() and p.locator('#referenceVideo').get_attribute('src') is None
+ assert p.locator('#removeReference').is_disabled()
+ print('PASS playable local reference, independent source and no scoring; clear resets')
+ p.locator('#referenceFile').set_input_files({'name':'invalid.txt','mimeType':'text/plain','buffer':b'not a video'})
+ assert 'compatible' in p.locator('#referenceEmpty').inner_text()
+ p.locator('#referenceFile').set_input_files({'name':'invalid.webm','mimeType':'video/webm','buffer':b'not a video'})
+ p.wait_for_function("document.getElementById('referenceEmpty').textContent.includes('formato')")
+ assert p.locator('#referenceVideo').get_attribute('src') is None
+ p.select_option('#tech','cross')
+ assert 'Cambiaste de ejercicio' in p.locator('#referenceEmpty').inner_text()
+ print('PASS invalid type, corrupt file and exercise switch fallback')
  # Verify real DOM display of current/reference differences and occlusion.
  p.select_option('#mode','static');p.select_option('#tech','jab')
  p.evaluate("()=>{current={...angles(0),codoI:120};renderMeasurements('jab',angles(0))}")
