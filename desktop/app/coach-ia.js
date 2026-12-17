@@ -269,7 +269,7 @@ const CoachIA = {
         max_tokens: 1500,
         response_format: { type: 'json_object' }
       })
-    );
+    });
 
     if (!response.ok) {
       const errorText = await response.text();
