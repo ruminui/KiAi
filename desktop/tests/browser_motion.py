@@ -12,7 +12,7 @@ with sync_playwright() as w:
  p.set_content(re.sub(r'<script[^>]*></script>','',(root/'index.html').read_text(encoding='utf-8')).replace('<link rel="stylesheet" href="style.css">',''))
  p.add_style_tag(content=(root/'style.css').read_text(encoding='utf-8'))
  p.evaluate("""()=>{const store=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>{if(window.failWrite)throw Error('storage failure');store.set(k,String(v))}}});window.confirm=()=>true;}""")
- for f in ['engine.js','motion.js','motion-ui.js','app.js']:p.add_script_tag(content=(root/f).read_text(encoding='utf-8'))
+ for f in ['engine.js','motion.js','motion-ui.js','coach-ia.js','app.js']:p.add_script_tag(content=(root/f).read_text(encoding='utf-8'))
  assert p.locator('#guideTitle').inner_text()=='Guardia';assert p.locator('#guideSteps li').count()==3;print('PASS initial guide');
  assert p.locator('#mode').input_value()=='static';assert p.locator('#staticControls').is_visible();print('PASS static initial mode and app bootstrap')
  p.select_option('#mode','motion');p.select_option('#tech','jab');assert p.locator('#motionControls').is_visible();assert not p.locator('#staticControls').is_visible();print('PASS mode switch');assert p.locator('#guideTitle').inner_text()=='Jab';assert 'ciclo completo' in p.locator('#guideMode').inner_text();print('PASS dynamic guide')
