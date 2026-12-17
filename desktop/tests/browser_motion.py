@@ -14,6 +14,32 @@ with sync_playwright() as w:
  p.add_style_tag(content=(root/'coach-ia.css').read_text(encoding='utf-8'))
  p.evaluate("""()=>{const store=new Map();Object.defineProperty(window,'localStorage',{value:{getItem:k=>store.get(k)??null,setItem:(k,v)=>{if(window.failWrite)throw Error('storage failure');store.set(k,String(v))}}});window.confirm=()=>true;}""")
  for f in ['engine.js','motion.js','motion-ui.js','coach-ia.js','app.js']:p.add_script_tag(content=(root/f).read_text(encoding='utf-8'))
+ evidence=root.parent/'dist';evidence.mkdir(exist_ok=True)
+ assert p.locator('#homeScreen').is_visible() and not p.locator('#practiceScreen').is_visible()
+ assert p.locator('#avatarKai').get_attribute('aria-pressed')=='true'
+ assert p.evaluate('!active && stream===null')
+ p.screenshot(path=str(evidence/'KiAi-Inicio-Desktop.png'),full_page=True)
+ p.set_viewport_size({'width':390,'height':844})
+ assert p.evaluate('document.documentElement.scrollWidth<=window.innerWidth+1')
+ p.screenshot(path=str(evidence/'KiAi-Inicio-Mobile.png'),full_page=True)
+ p.set_viewport_size({'width':1440,'height':1000})
+ p.click('#avatarRei');assert 'Soy Rei' in p.locator('#homeGreeting').inner_text()
+ p.click('#disciplineYoga');assert 'Práctica libre' in p.locator('#homeDisciplineStatus').inner_text()
+ assert p.evaluate("JSON.parse(localStorage.getItem('kiai.home.v1')).avatar==='rei'")
+ p.click('#homeStart');assert p.locator('#practiceScreen').is_visible() and not p.locator('#homeScreen').is_visible()
+ assert p.locator('#tech').input_value()=='postura' and 'Yoga' in p.locator('#practiceCoach').inner_text()
+ assert p.locator('#tech option[value=guardia]').is_disabled()
+ assert p.evaluate('!active && stream===null')
+ p.evaluate("()=>{window._homeStopped=false;active=true;stream={getTracks:()=>[{stop:()=>{window._homeStopped=true}}]}}")
+ p.click('#homeBack');assert p.locator('#homeScreen').is_visible() and p.evaluate('!active && stream===null && window._homeStopped')
+ p.click('#disciplineDance');p.click('#homeStart');assert p.locator('#mode').input_value()=='motion' and p.locator('#tech').input_value()=='postura'
+ p.click('#homeBack')
+ p.click('#disciplineGym');p.click('#homeStart');assert p.locator('#tech').input_value()=='postura' and 'Gimnasio' in p.locator('#practiceCoach').inner_text()
+ p.click('#homeBack')
+ p.click('#avatarKai');p.click('#disciplineMartial');p.click('#homeStart')
+ assert p.locator('#tech').input_value()=='guardia' and not p.locator('#tech option[value=guardia]').is_disabled()
+ assert 'Kai' in p.locator('#practiceCoach').inner_text()
+ print('PASS home first, responsive layout, avatar persistence, four discipline routes, explicit camera and clean return')
  assert p.locator('#guideTitle').inner_text()=='Guardia';assert p.locator('#guideSteps li').count()==3;print('PASS initial guide');
  assert p.locator('#mode').input_value()=='static';assert p.locator('#staticControls').is_visible();print('PASS static initial mode and app bootstrap')
  # Real Coach UI integration with controlled measurement inputs, never a physical camera test.
@@ -33,7 +59,7 @@ with sync_playwright() as w:
  assert p.locator('#coach-ia-temas').inner_text().strip()
  print('PASS real Coach session, comparison score and analysis')
  # Evidence screenshots contain synthetic test values only, never webcam footage.
- evidence=root.parent/'dist';evidence.mkdir(exist_ok=True)
+ p.evaluate("window.scrollTo({top:0,behavior:'instant'})")
  p.screenshot(path=str(evidence/'KiAi-Coach-synthetic.png'),full_page=True)
  p.evaluate("""()=>{ stable.reset(); session={date:2,tech:'guardia',source:'video',frames:0,sum:0};
  E.measure=()=>Object.fromEntries(E.TECH.guardia.map(k=>[k,100]));
