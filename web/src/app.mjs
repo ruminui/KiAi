@@ -132,7 +132,6 @@ let poseData = null;
 let lastSpeakTime = 0;
 
 // ─── Coach IA Integration ──────────────────────────────────────────────────
-const CoachIA = window.CoachIA;
 
 // Inicializar Coach IA
 CoachIA.inicializar({ modo: 'local' });
@@ -154,30 +153,30 @@ function actualizarUIModoCoachIA() {
 actualizarUIModoCoachIA();
 
 // Event listeners Coach IA
-$('coach-ia-analyze').onclick = async () => {
+$('coach-ia-analyze').onclick = (async function() {
   const btn = $('coach-ia-analyze');
   btn.disabled = true;
   btn.innerHTML = '<span class="coach-ia-spinner"></span> Analizando...';
-
+  
   try {
     const resultado = await CoachIA.analizar();
     renderizarAnalisisCoachIA(resultado);
-    $('status').textContent = `Análisis local completado en ${resultado.tiempoMs}ms`;
+    $('status').textContent = 'Análisis local completado en ' + resultado.tiempoMs + 'ms';
   } catch (e) {
     console.error('[CoachIA] Error:', e);
     $('status').textContent = 'Error en análisis: ' + e.message;
   } finally {
     btn.disabled = false;
-    btn.innerHTML = '🔍 Analizar y Priorizar';
+    btn.innerHTML = 'Analizar y Priorizar';
   }
 });
 
-$('coach-ia-clear').onclick = () => {
+$('coach-ia-clear').onclick = function() {
   CoachIA.limpiarHistorial();
   renderizarListaFeedbackCoachIA();
   $('coach-ia-analysis').style.display = 'none';
   $('status').textContent = 'Historial de Coach IA limpiado';
-});
+};
 
 // ─── Render Coach IA ───────────────────────────────────────────────────────
 function renderizarListaFeedbackCoachIA() {
@@ -343,11 +342,6 @@ function updateTechniqueProgress(tech, percent) {
 }
 
 // ─── Session Management ────────────────────────────────────────────────────
-let session = null, pose = null, stream = null, url = null, active = false, busy = false;
-let generation = 0, raf = 0, current = {}, lastSpeak = 0, lastFrame = -1;
-let frameGeneration = -1, frameEpoch = 0, epoch = 0;
-let lastResult = 0, sourceKind = null, lastFrameTime = 0;
-
 function refresh() {
   if (window.speechSynthesis) speechSynthesis.cancel();
   $('tracking').textContent = 'Sin medición actual';
@@ -405,8 +399,6 @@ function deadline(task, ms, message) {
 }
 
 // ─── Main Loop ─────────────────────────────────────────────────────────────
-let frameGeneration = -1, frameEpoch = 0, epoch = 0, frameTime = 0;
-
 function renderMeasurements(tech, ref = null) {
   const model = window.KiAi?.jointRows(current, ref, tech, Number($('tolerance').value));
   $('tracking').textContent = `${model.visible}/${model.total} ángulos requeridos visibles`;
@@ -516,7 +508,8 @@ $('capture').onclick = () => {
   if (refs[t] && !confirm('¿Reemplazar la referencia guardada?')) return;
   if (session) { const src = session.source; finish(); session = { date: Date.now(), tech: t, source, frames: 0, sum: 0 } }
   if (window.speechSynthesis) speechSynthesis.cancel(); if (stable) stable.reset();
-  calibration = new window.KiAi?.Calibration?.(t); calStart = performance.now(); $('capture').disabled = true; $('calStatus').textContent = 'Mantené la postura sin forzarla.';
+  if (window.KiAi && window.KiAi.Calibration) { calibration = new window.KiAi.Calibration(t); }
+  calStart = performance.now(); $('capture').disabled = true; $('calStatus').textContent = 'Mantené la postura sin forzarla.';
 };
 $('deleteRef').onclick = () => { const t = $('tech').value; if (!refs[t] || !confirm('¿Quitar esta referencia?')) return; const next = { ...refs }; delete next[t]; if (write('kiai.refs.v1', next)) { refs = next; refresh() } };
 $('devices').onclick = devices;
@@ -543,19 +536,6 @@ finish = function() {
   }
   return originalFinish.apply(this, arguments);
 };
-
-// ─── Technique Progress Bar ────────────────────────────────────────────────
-function updateTechniqueProgress(tech, percent) {
-  const bar = $('techniqueProgressBar');
-  const container = $('techniqueProgress');
-  if (bar && container) {
-    const valid = Number.isFinite(percent);
-    const value = valid ? Math.max(0, Math.min(100, percent)) : 0;
-    bar.style.width = value + '%';
-    if (valid) container.setAttribute('aria-valuenow', Math.round(value));
-    else container.removeAttribute('aria-valuenow');
-  }
-}
 
 // Update progress bar based on E.compare score
 const originalResults2 = results;

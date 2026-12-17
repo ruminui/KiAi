@@ -39,6 +39,7 @@
         <option value="posture">Evaluar postura · 8 s</option>
         <option value="sequence">Movimiento guiado · 3 ciclos</option>
       </select>
+      <div class="technique-progress" id="techniqueProgress" aria-label="Progreso de técnica" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="technique-progress-bar" id="techniqueProgressBar"></div></div>
       <p id="setup" class="sub setup"></p>
     </section>
 
@@ -141,6 +142,7 @@
 
     <footer>KIAI · Luciano &amp; Jorge · Demo experimental<br><a href="https://github.com/ruminui/KiAi">Código y documentación</a></footer>
   </main>
+  <script type="module" src="/src/coach-ia.mjs"></script>
   <script type="module" src="/src/app.mjs"></script>
 </body>
 </html>
