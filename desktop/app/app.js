@@ -258,3 +258,46 @@ function drawGuide(){
 $('guidePrev').onclick=()=>{guidePhase=Math.max(0,guidePhase-1);drawGuide()};
 $('guideNext').onclick=()=>{guidePhase=Math.min(2,guidePhase+1);drawGuide()};
 $('tech').addEventListener('change',()=>{guidePhase=0;drawGuide()});drawGuide();
+
+
+// KiAi home: avatar and discipline preferences only. No camera/store of user footage.
+const homeAvatars=Object.freeze({kai:'Kai',rei:'Rei'});
+const homeDisciplines=Object.freeze({
+ martial:{title:'Artes marciales',tech:'guardia',description:'Practicá guardia y movimientos básicos con una referencia propia.',practice:'Observá tu técnica, compará posturas y revisá tu evolución.'},
+ yoga:{title:'Yoga',tech:'postura',description:'Práctica libre con una postura propia. Las rutinas específicas están en preparación.',practice:'Práctica libre de yoga: calibrá una referencia cómoda y aprobada por tu instructor. Sin rutina específica.'},
+ gym:{title:'Gimnasio',tech:'postura',description:'Práctica libre con tu propia postura o secuencia. Rutinas guiadas en preparación.',practice:'Práctica libre de gimnasio: usá tu propia referencia. Sin rutinas específicas ni indicación de cargas.'},
+ dance:{title:'Baile',tech:'postura',description:'Práctica libre con una secuencia propia. Coreografías guiadas en preparación.',practice:'Práctica libre de baile: grabá y compará tu propia secuencia. Sin coreografías específicas.'}
+});
+const homeIds={kai:'avatarKai',rei:'avatarRei',martial:'disciplineMartial',yoga:'disciplineYoga',gym:'disciplineGym',dance:'disciplineDance'};
+const savedHome=read('kiai.home.v1',{});
+let selectedAvatar=Object.hasOwn(homeAvatars,savedHome?.avatar)?savedHome.avatar:'kai';
+let selectedDiscipline=Object.hasOwn(homeDisciplines,savedHome?.discipline)?savedHome.discipline:'martial';
+function persistHome(){try{localStorage.setItem('kiai.home.v1',JSON.stringify({avatar:selectedAvatar,discipline:selectedDiscipline}))}catch{}}
+function showHomeChoice(){
+  for(const key of Object.keys(homeAvatars))$(homeIds[key]).setAttribute('aria-pressed',String(key===selectedAvatar));
+  for(const key of Object.keys(homeDisciplines))$(homeIds[key]).setAttribute('aria-pressed',String(key===selectedDiscipline));
+  $('heroKai').hidden=selectedAvatar!=='kai';$('heroRei').hidden=selectedAvatar!=='rei';
+  $('homeGreeting').textContent='Soy '+homeAvatars[selectedAvatar]+', tu entrenador virtual. ¿Qué querés aprender hoy?';
+  $('homeDisciplineStatus').textContent=homeDisciplines[selectedDiscipline].description;
+}
+function chooseHomeAvatar(id){if(!Object.hasOwn(homeAvatars,id))return;selectedAvatar=id;showHomeChoice();persistHome()}
+function chooseHomeDiscipline(id){if(!Object.hasOwn(homeDisciplines,id))return;selectedDiscipline=id;showHomeChoice();persistHome()}
+function beginHomePractice(){
+  const discipline=homeDisciplines[selectedDiscipline],tech=$('tech'),mode=$('mode');
+  for(const option of tech.options){option.disabled=selectedDiscipline!=='martial'&&option.value!=='postura';option.hidden=option.disabled;}
+  tech.value=discipline.tech;
+  mode.value=selectedDiscipline==='dance'?'motion':'static';
+  tech.dispatchEvent(new Event('change'));mode.dispatchEvent(new Event('change'));
+  $('practiceCoach').textContent=homeAvatars[selectedAvatar]+' · '+discipline.title;
+  $('practiceDescription').textContent=discipline.practice;
+  $('homeScreen').hidden=true;$('practiceScreen').hidden=false;$('homeBack').hidden=false;
+  $('practiceTitle').focus();
+}
+function returnHome(){
+  stop();clearReferenceVideo();
+  $('practiceScreen').hidden=true;$('homeScreen').hidden=false;$('homeBack').hidden=true;
+  $('welcomeTitle').focus();
+}
+for(const id of Object.keys(homeAvatars))$(homeIds[id]).onclick=()=>chooseHomeAvatar(id);
+for(const id of Object.keys(homeDisciplines))$(homeIds[id]).onclick=()=>chooseHomeDiscipline(id);
+$('homeStart').onclick=beginHomePractice;$('homeBack').onclick=returnHome;showHomeChoice();
