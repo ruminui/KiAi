@@ -15,6 +15,33 @@ with sync_playwright() as w:
  for f in ['engine.js','motion.js','motion-ui.js','coach-ia.js','app.js']:p.add_script_tag(content=(root/f).read_text(encoding='utf-8'))
  assert p.locator('#guideTitle').inner_text()=='Guardia';assert p.locator('#guideSteps li').count()==3;print('PASS initial guide');
  assert p.locator('#mode').input_value()=='static';assert p.locator('#staticControls').is_visible();print('PASS static initial mode and app bootstrap')
+ # Real Coach UI integration with controlled measurement inputs, never a physical camera test.
+ assert p.locator('#nebius-api-key').count()==0 and p.locator('#coach-ia-mode').count()==0
+ assert 'Reglas locales' in p.locator('#coach-ia-status-text').inner_text()
+ p.evaluate("""()=>{ window._coachOriginalMeasure=E.measure; $('voice').checked=false;
+ Object.defineProperty(video,'paused',{configurable:true,get:()=>false});
+ active=true; frameGeneration=generation; frameEpoch=epoch; stable.reset();
+ refs={guardia:{date:1,angles:Object.fromEntries(E.TECH.guardia.map(k=>[k,100]))}};
+ session={date:1,tech:'guardia',source:'video',frames:0,sum:0};
+ E.measure=()=>Object.fromEntries(E.TECH.guardia.map(k=>[k,70]));
+ results({}); stable.since=performance.now()-1000; results({}); finish(); finish(); }""")
+ assert p.locator('#techniqueProgressBar').evaluate('(el)=>el.style.width')=='70%'
+ assert p.evaluate('CoachIA.getHistorial().length===1 && CoachIA.getHistorial()[0].score===70')
+ p.click('#coach-ia-analyze')
+ p.wait_for_function("document.getElementById('analysis-mode').textContent.includes('reglas locales')")
+ assert p.locator('#coach-ia-temas').inner_text().strip()
+ print('PASS real Coach session, comparison score and analysis')
+ p.evaluate("""()=>{ stable.reset(); session={date:2,tech:'guardia',source:'video',frames:0,sum:0};
+ E.measure=()=>Object.fromEntries(E.TECH.guardia.map(k=>[k,100]));
+ results({}); finish(); }""")
+ assert p.evaluate('CoachIA.getHistorial().length===1')
+ p.evaluate("""()=>{ E.measure=window._coachOriginalMeasure; delete window._coachOriginalMeasure; active=false;
+ delete video.paused; history=[]; refs={}; showHistory(); write('kiai.history.v1',history);write('kiai.refs.v1',refs);clearFrame();refresh(); }""")
+ p.click('#coach-ia-clear')
+ assert p.evaluate('CoachIA.getHistorial().length===0')
+ assert p.locator('#techniqueProgress').get_attribute('aria-valuenow') is None
+ print('PASS clean session creates no false findings; clear resets Coach and score')
+
  p.select_option('#mode','motion');p.select_option('#tech','jab');assert p.locator('#motionControls').is_visible();assert not p.locator('#staticControls').is_visible();print('PASS mode switch');assert p.locator('#guideTitle').inner_text()=='Jab';assert 'ciclo completo' in p.locator('#guideMode').inner_text();print('PASS dynamic guide')
  p.evaluate("""()=>{window.angles=v=>Object.fromEntries(KiAi.TECH.jab.map((k,i)=>[k,90+(i===0?v:0)]));window.push=(v,t)=>KiAiMotionUI.frame(angles(v),t,'video',()=>{});push(0,0)}""")
  p.click('#recordMotion');p.evaluate('()=>{for(let i=0;i<=20;i++)push(60*(1-Math.abs(i-10)/10),100+i*100)}');p.click('#recordMotion');assert 'Referencia:' in p.locator('#motionRef').inner_text();print('PASS reference recording and save')
