@@ -22,6 +22,11 @@
   <section class="intro" aria-labelledby="intro-title">
     <h2 id="intro-title">Entrená con una referencia real.</h2>
     <p>Grabá una secuencia guiada por un instructor y repetila frente a la cámara. KIAI compara ángulos corporales y te indica las diferencias.</p>
+    <ol class="steps" aria-label="Cómo empezar">
+      <li><span class="step-num" aria-hidden="true">1</span><div><strong>Activá la cámara</strong><small>Con el cuerpo completo en el cuadro, a unos 2–3 m.</small></div></li>
+      <li><span class="step-num" aria-hidden="true">2</span><div><strong>Elegí una referencia</strong><small>Capturá la de tu instructor o probá el ejemplo incluido.</small></div></li>
+      <li><span class="step-num" aria-hidden="true">3</span><div><strong>Repetí y mirá la devolución</strong><small>Similitud angular en vivo y la articulación a trabajar.</small></div></li>
+    </ol>
   </section>
 
   <div class="layout">
@@ -73,6 +78,7 @@
         <select id="refSelect"><option value="">Sin referencias</option></select>
       </div>
       <label class="check"><input type="checkbox" id="reviewed"> El instructor aprobó la referencia (declaración del usuario)</label>
+      <button type="button" id="loadSample" class="secondary block">Probar con el ejemplo incluido</button>
       <button type="button" id="record" class="block" disabled>Capturar referencia · 6 s</button>
       <p class="muted hint">Usá una referencia aprobada por un instructor. Al repetir, mantené la misma cámara, orientación y ritmo.</p>
       <div id="refStatus" class="ref-status">Sin referencia</div>
