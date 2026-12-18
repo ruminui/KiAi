@@ -33,7 +33,7 @@ EJEMPLO SALIDA:
 
 // ─── Estado del módulo ─────────────────────────────────────────────────────
 let coachIAState = {
-  // MODO FIJO: 'local' (offline, $0). No hay modo nebius/externo.
+  // MODO FIJO: 'local' (offline, $0). No hay modo externo.
   modo: 'local',
   historialFeedback: [],
   ultimaAnalisis: null
