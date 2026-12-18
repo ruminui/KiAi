@@ -2,23 +2,59 @@
 # KiAi Linux Installer
 # Instala KiAi en ~/.local/bin y valida grupo video
 # Verifica dependencias (python3/go) y ofrece instalación con confirmación [s/n]
+# Si el binario no está local, lo descarga desde GitHub Releases
 
 set -e
 
 BINARY="KiAi-linux"
 INSTALL_DIR="$HOME/.local/bin"
 DESKTOP_FILE="$HOME/.local/share/applications/kiai.desktop"
+RELEASE_URL="https://github.com/ruminui/KiAi/releases/download/v0.3.1-merry-shipmas/KiAi-linux"
+SHA256_EXPECTED="e434ab335697bbb7a7555f1cb6bbad7ad05f55bc9547b24b5168f51f7ed291a6"
 
 echo "=== KiAi Linux Installer ==="
 echo "Binary: $BINARY"
 echo "Install dir: $INSTALL_DIR"
 echo ""
 
-# Check if binary exists
+# Check if binary exists locally
 if [ ! -f "$BINARY" ]; then
-    echo "ERROR: $BINARY no encontrado en el directorio actual"
-    exit 1
+    echo "⚠ $BINARY no encontrado en el directorio actual"
+    echo "   Intentando descargar desde GitHub Releases..."
+    echo "   URL: $RELEASE_URL"
+    
+    if command -v curl &> /dev/null; then
+        curl -L -o "$BINARY" "$RELEASE_URL"
+    elif command -v wget &> /dev/null; then
+        wget -O "$BINARY" "$RELEASE_URL"
+    else
+        echo "ERROR: Necesitas curl o wget para descargar el binario"
+        echo "   O coloca $BINARY en este directorio y vuelve a ejecutar el instalador"
+        exit 1
+    fi
+    
+    if [ ! -f "$BINARY" ]; then
+        echo "ERROR: La descarga falló"
+        exit 1
+    fi
+    
+    chmod +x "$BINARY"
+    
+    # Verify SHA-256
+    echo "Verificando SHA-256..."
+    SHA256_ACTUAL=$(sha256sum "$BINARY" | cut -d' ' -f1)
+    if [ "$SHA256_ACTUAL" != "$SHA256_EXPECTED" ]; then
+        echo "ERROR: SHA-256 no coincide"
+        echo "  Esperado: $SHA256_EXPECTED"
+        echo "  Obtenido: $SHA256_ACTUAL"
+        rm -f "$BINARY"
+        exit 1
+    fi
+    echo "✓ SHA-256 verificado: $SHA256_ACTUAL"
 fi
+
+echo "✓ Binario listo: $BINARY"
+echo ""
 
 # Check dependencies
 echo "=== Verificando dependencias ==="

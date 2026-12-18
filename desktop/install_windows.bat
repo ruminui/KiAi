@@ -2,18 +2,38 @@
 REM KiAi Windows Installer
 REM Instala KiAi en %LOCALAPPDATA%\KiAi y crea acceso directo
 REM NO auto-instala dependencias (riesgo SmartScreen); documenta requisitos en README del zip.
+REM Si KiAi.exe no está local, lo descarga desde GitHub Releases.
 
 @echo off
 echo === KiAi Windows Installer ===
 echo Binary: KiAi.exe
 echo Install dir: %LOCALAPPDATA%\KiAi
 
-REM Check if binary exists
+REM Check if binary exists locally
 if not exist "KiAi.exe" (
-    echo ERROR: KiAi.exe no encontrado en el directorio actual
-    pause
-    exit /b 1
+    echo ⚠ KiAi.exe no encontrado en el directorio actual
+    echo    Intentando descargar desde GitHub Releases...
+    echo    URL: https://github.com/ruminui/KiAi/releases/download/v0.3.1-merry-shipmas/KiAi.exe
+    
+    powershell -Command ^
+        "$url = 'https://github.com/ruminui/KiAi/releases/download/v0.3.1-merry-shipmas/KiAi.exe'; ^
+         $out = 'KiAi.exe'; ^
+         try { Invoke-WebRequest -Uri $url -OutFile $out } catch { Write-Error 'Descarga fallida'; exit 1 }; ^
+         if (-not (Test-Path $out)) { Write-Error 'Archivo no creado'; exit 1 }; ^
+         $sha = Get-FileHash -Algorithm SHA256 $out | Select-Object -ExpandProperty Hash; ^
+         $expected = '1b0ea7a1d662ba872b5f25b202d01a00bcb472466438d6aae4da73b6c616eee7'; ^
+         if ($sha -ne $expected) { Write-Error ('SHA-256 mismatch: {0} vs {1}' -f $sha, $expected); Remove-Item $out; exit 1 }; ^
+         Write-Host '✓ SHA-256 verificado:' $sha"
+    
+    if errorlevel 1 (
+        echo ERROR: La descarga o verificación falló
+        pause
+        exit /b 1
+    )
 )
+
+echo ✓ Binario listo: KiAi.exe
+echo.
 
 REM Create install directory
 set INSTALL_DIR=%LOCALAPPDATA%\KiAi
