@@ -1,6 +1,7 @@
 @echo off
 REM KiAi Windows Installer
 REM Instala KiAi en %LOCALAPPDATA%\KiAi y crea acceso directo
+REM NO auto-instala dependencias (riesgo SmartScreen); documenta requisitos en README del zip.
 
 @echo off
 echo === KiAi Windows Installer ===
@@ -32,6 +33,12 @@ echo ✅ Instalación completada
 echo   Ejecuta: KiAi (desde terminal) o busca "KiAi" en el menú Inicio
 echo.
 echo NOTA: La cámara puede no funcionar en Wine. Para testing real, usa Windows nativo.
+echo.
+echo REQUISITOS (documentados en README_WEB_PORTABLE.md del zip):
+echo   - Python 3.x (para servidor web local: python -m http.server 8080 --directory web/public)
+echo   - Go (opcional, para recompilar: go build -trimpath -o KiAi.exe .)
+echo   - Navegador moderno con soporte WebAssembly y getUserMedia
+echo   - HTTPS o localhost (requerido para getUserMedia/cámara)
 echo.
 echo NOTA CÁMARA: En Wine, la cámara puede no estar disponible o fallar.
 echo   Para testing real de cámara, ejecuta en Windows nativo.

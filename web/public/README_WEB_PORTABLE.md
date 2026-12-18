@@ -17,9 +17,20 @@ python -m http.server 8080 --directory web/public
 
 ## Requisitos
 
+### Linux / macOS
 - Python 3.x (para `http.server`)
+- Go (opcional, para recompilar: `go build -trimpath -o KiAi-linux .`)
 - Navegador moderno con soporte WebAssembly y getUserMedia
 - HTTPS o localhost (requerido para getUserMedia/cámara)
+
+### Windows
+- Python 3.x (para servidor web local: `python -m http.server 8080 --directory web/public`)
+- Go (opcional, para recompilar: `go build -trimpath -o KiAi.exe .`)
+- Navegador moderno con soporte WebAssembly y getUserMedia
+- HTTPS o localhost (requerido para getUserMedia/cámara)
+- **NOTA**: En Windows, el instalador NO auto-instala dependencias (riesgo SmartScreen).
+  Ver requisitos en este README. El instalador `install_windows.bat` solo copia el binario
+  y crea acceso directo; Python/Go deben instalarse manualmente si se necesitan.
 
 ## Características
 
