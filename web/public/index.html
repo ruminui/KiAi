@@ -15,134 +15,61 @@
   <meta name="apple-mobile-web-app-title" content="KiAi">
 </head>
 <body>
-  <main>
-    <header>
-      <div class="brand">KIAI<span>.</span></div>
-      <span class="eyebrow">WEB DEMO · COACH LOCAL</span>
-    </header>
-
-    <section class="lesson" aria-labelledby="exercise-label">
-      <label for="exercise" id="exercise-label">1. Elegí tu ejercicio</label>
-      <select id="exercise" aria-label="Ejercicio"></select>
-      <div class="demo">
-        <div class="demohead">
-          <span class="eyebrow">2. IMITÁ EL EJEMPLO</span>
-          <span id="phase" class="phase">Preparación</span>
+<header>
+  <div class="brand">KIAI<span>.</span></div>
+  <div class="header-right">
+    <span class="streak-badge hidden" id="streakBadge" aria-live="polite">🔥 <span id="streakCount">0</span> días</span>
+    <div class="pill">● ENTRENAMIENTO ASISTIDO</div>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <div>
+      <p class="eyebrow">LABORATORIO DE MOVIMIENTO / 03</p>
+      <h1>Entrená con precisión.</h1>
+      <p>Observá tu técnica, compará posturas y revisá tu evolución.</p>
+    </div>
+    <div class="status" id="status">Motor sin iniciar</div>
+  </div>
+  <div class="layout">
+    <section class="stage">
+      <div class="stagebar"><b>VISIÓN CORPORAL</b><span id="tracking">Sin señal</span></div>
+      <div class="viewport-container" id="viewportContainer">
+        <div class="viewport" id="viewport">
+          <video id="video" playsinline muted></video>
+          <canvas id="canvas"></canvas>
+          <div id="empty"><div class="target">◎</div>Conectá tu cámara o abrí un video<br><small>Colocá el cuerpo entero dentro del cuadro.</small></div>
         </div>
-        <svg id="example" viewBox="0 0 320 222" role="img" aria-label="Ejemplo animado de ejercicio"></svg>
-        <button id="preview" class="quiet" type="button">⏸ Pausar ejemplo</button>
-      </div>
-      <p id="instruction"></p>
-      <p id="viewhint" class="sub"></p>
-      <label for="mode">Modo de práctica</label>
-      <select id="mode">
-        <option value="posture">Evaluar postura · 8 s</option>
-        <option value="sequence">Movimiento guiado · 3 ciclos</option>
-      </select>
-      <div class="technique-progress" id="techniqueProgress" aria-label="Progreso de técnica" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="technique-progress-bar" id="techniqueProgressBar"></div></div>
-      <p id="setup" class="sub setup"></p>
-    </section>
-
-    <section class="training" aria-labelledby="training-label">
-      <div class="row"><label id="training-label">3. Entrená</label><span id="status" role="status">Cámara apagada</span></div>
-      <button id="start" class="primary">Empezar entrenamiento</button>
-      <button id="stop" class="primary secondary" hidden>Detener entrenamiento</button>
-      <div id="stage">
-        <video id="video" playsinline muted></video>
-        <canvas id="canvas"></canvas>
-        <div id="placeholder">
-          <span class="cameraicon">◎</span>
-          <span>Apoyá el celular en un lugar estable. Dejá espacio libre y encuadrá los puntos que pide el ejercicio.</span>
+        <div class="viewport reference-viewport hidden" id="referenceViewport">
+          <video id="referenceVideo" playsinline muted loop></video>
+          <div id="referenceEmpty"><div class="target">▶</div>Video de referencia<br><small>Se carga automáticamente al elegir técnica</small></div>
         </div>
-        <div id="countdown" aria-live="polite"></div>
       </div>
-      <div class="feedback" role="status">
-        <div class="feedbacktop"><span class="eyebrow">GUÍA EN VIVO</span><span id="timer"></span></div>
-        <strong id="feedback">Tocá Empezar para practicar.</strong>
-        <span id="details" class="sub"></span>
+      <div class="controls">
+        <select id="device" aria-label="Cámara"><option value="">Cámara predeterminada</option></select>
+        <button id="devices">Detectar cámaras</button>
+        <label class="inline"><input id="mirror" type="checkbox" checked> Espejo</label>
+        <button id="camera" class="primary">Activar cámara</button>
+        <label class="button" tabindex="0" id="fileLabel">Abrir video<input id="file" type="file" accept="video/*" hidden></label>
+        <button id="pause" disabled>Pausar</button>
+        <button id="stop" disabled>Detener</button>
       </div>
-      <div class="row options">
-        <label><input type="checkbox" id="voice" checked> Voz</label>
-        <label>Cámara <select id="facing"><option value="user">Frontal</option><option value="environment">Trasera</option></select></label>
-      </div>
+      <div class="controls" id="timeline" hidden><label for="seek">Posición del video</label><input type="range" id="seek" min="0" max="1000" value="0"><span id="clock">0:00</span></div>
     </section>
-
-    <section class="coach-panel" aria-labelledby="coachTitle">
-      <div class="coach-heading">
-        <div><p class="eyebrow">ASISTENTE CONVERSACIONAL · IA DE VISIÓN</p><h2 id="coachTitle">KiAi Coach</h2></div>
-        <span class="coach-chip">Modo Local (Offline, $0)</span>
-      </div>
-      <p class="sub">Preguntame por tu ejercicio, lo que estoy observando o tu resultado. Respondo con los datos reales de la sesión.</p>
-      <div class="coach-quick">
-        <button type="button" data-coach-question="Explicá el ejercicio">¿Cómo lo hago?</button>
-        <button type="button" data-coach-question="¿Qué corrijo?">¿Qué corrijo?</button>
-        <button type="button" data-coach-question="Resultado">Mi resultado</button>
-      </div>
-      <form id="coachForm">
-        <label for="coachQuestion" class="sub">Tu pregunta</label>
-        <div class="coach-input">
-          <input id="coachQuestion" maxlength="240" placeholder="Ej.: ¿Cómo voy?" autocomplete="off">
-          <button id="coachSend" type="submit">Enviar</button>
-        </div>
-      </form>
-      <div class="coach-answer" id="coachAnswer" role="log" aria-label="Conversación con KiAi Coach" aria-live="polite"></div>
-      <p id="coachThinking" class="sub" role="status"></p>
-      <div class="coach-quick">
-        <button id="coachSpeak" type="button" class="quiet">Escuchar respuesta</button>
-        <button id="coachReset" type="button" class="quiet">Nueva conversación</button>
-      </div>
-      <p id="coachVoiceStatus" class="sub" role="status">La voz requiere una voz local en español del dispositivo.</p>
-      <details class="coach-model">
-        <summary>IA generativa local (opcional)</summary>
-        <p>Si tu navegador y equipo son compatibles, podés activar su modelo de lenguaje integrado. Puede necesitar una descarga inicial grande. No usa una clave API. Las consultas sobre tus mediciones se mantienen en el motor de visión.</p>
-        <button id="coachEnableAI" type="button">Activar IA local</button>
-        <p id="coachModelStatus" class="sub" role="status">Modo contextual disponible sin descargar otro modelo.</p>
-      </details>
-      <small>Conversación en memoria de esta pestaña. No se envía a un servicio de chat. El modelo local puede equivocarse; no certifica técnicas ni sustituye un instructor.</small>
-    </section>
-
-    <details id="history">
-      <summary>Mi progreso</summary>
-      <p id="historyEmpty">Todavía no hay sesiones guardadas.</p>
-      <ul id="historyList"></ul>
-      <button id="clearHistory" type="button">Borrar historial</button>
-      <p id="historyMessage" role="status"></p>
-    </details>
-
-    <details>
-      <summary>Acerca de los ejercicios y la privacidad</summary>
-      <p>Los dibujos y ángulos son ejemplos ilustrativos, no técnicas validadas por instructores. La guía compara la posición con el ejemplo; no certifica técnica ni previene lesiones. Practicá despacio, sin contacto y en un espacio libre. Detenete si sentís dolor.</p>
-      <p>La cámara se procesa en el dispositivo. Las coincidencias se refieren a los ejemplos ilustrativos, no a una técnica validada. Se registran mediciones temporales de postura durante la evaluación, no se guarda ni envía el video. El historial de sesiones se guarda solo en este dispositivo y se puede borrar. Las posturas se comparan únicamente cuando hay suficiente visibilidad. Se requiere Internet para cargar MediaPipe y el modelo.</p>
-    </details>
-
-    <section id="peerFeedback" class="peer-intro" aria-labelledby="peerTitle">
-      <p class="eyebrow">MERRY SHIPMAS · PEER TESTING</p>
-      <h2 id="peerTitle">Ayudanos a mejorar KiAi</h2>
-      <p>Tu opinión nos permite decidir qué mejorar. No envíes fotos, videos ni información personal.</p>
-      <form id="peerForm">
-        <label for="peerDevice">Dispositivo</label>
-        <select id="peerDevice">
-          <option value="Sin indicar">Elegí una opción</option>
-          <option>Android</option>
-          <option>iPhone / iPad</option>
-          <option>PC / Mac</option>
-          <option>Otro</option>
-        </select>
-        <label for="peerWhat">¿Qué pudiste probar?</label>
-        <textarea id="peerWhat" maxlength="400" rows="2" placeholder="Ejemplo, cámara, chat, voz…"></textarea>
-        <label for="peerGood">¿Qué te resultó útil?</label>
-        <textarea id="peerGood" maxlength="400" rows="2" placeholder="Lo que más te gustó"></textarea>
-        <label for="peerImprove">¿Qué mejorarías o qué falló?</label>
-        <textarea id="peerImprove" maxlength="500" rows="3" placeholder="Una mejora concreta o un error"></textarea>
-        <button type="submit" class="primary">Preparar devolución</button>
-      </form>
-      <textarea id="peerReport" readonly rows="6" hidden aria-label="Texto listo para compartir"></textarea>
-      <p id="peerStatus" class="sub" role="status">El informe se prepara localmente. Copialo y pegalo en el canal oficial del hackathon; no se envía desde KiAi.</p>
-    </section>
-
-    <footer>KIAI · Luciano &amp; Jorge · Demo experimental<br><a href="https://github.com/ruminui/KiAi">Código y documentación</a></footer>
-  </main>
-  <script type="module" src="/src/coach-ia.mjs"></script>
-  <script type="module" src="/src/app.mjs"></script>
+    <aside>
+      <section class="panel">
+        <p class="eyebrow">01 / SESIÓN</p>
+        <label for="mode">Modo de entrenamiento</label>
+        <select id="mode"><option value="static">Postura estática</option><option value="motion">Secuencia / repeticiones</option></select>
+        <label for="tech">Técnica</label>
+        <select id="tech"><option value="guardia">Guardia</option><option value="jab">Jab — fase elegida</option><option value="cross">Cross — fase elegida</option><option value="patada">Patada — fase elegida</option><option value="bloqueo">Bloqueo</option><option value="postura">Postura libre</option></select>
+        <div class="technique-progress" id="techniqueProgress" aria-label="Progreso de técnica" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div class="technique-progress-bar" id="techniqueProgressBar"></div></div>
+        <details class="exerciseGuide" open><summary>Cómo practicar este ejercicio</summary><strong id="guideTitle"></strong><p id="guideDescription"></p><div class="guideVisual"><svg id="guideFigure" viewBox="0 0 160 182" role="img" aria-label="Esquema orientativo"></svg><p id="guidePhase" aria-live="polite"></p><div class="guideNav"><button type="button" id="guidePrev">Anterior</button><button type="button" id="guideNext">Siguiente</button></div><small>Esquema de fases, sin escala anatómica. No se usa para puntuar.</small></div><ol id="guideSteps"></ol><p id="guideMode"></p><small>Guía orientativa, no demostración validada. Practicá sin contacto ni dolor.</small></details><label class="check"><input type="checkbox" id="voice" checked> Correcciones por voz</label><div id="staticControls"><label for="tolerance">Tolerancia angular (heurística)</label><select id="tolerance"><option value="12">12° · estricta</option><option value="18" selected>18° · normal</option><option value="25">25° · flexible</option></select><button id="capture" class="primary full" disabled>Calibrar referencia (12 muestras)</button><div id="calStatus" role="status"></div><button id="deleteRef" disabled>Quitar referencia</button><small id="refStatus">Sin referencia. Usá una postura aprobada por un instructor.</small></div><div id="motionControls" hidden><p>Grabá una repetición aprobada por tu instructor, desde la posición inicial hasta volver a ella (0,8–12 s).</p><button id="recordMotion" class="primary full" disabled>Grabar referencia de movimiento</button><button id="removeMotion" disabled>Quitar referencia de movimiento</button><p id="motionRef">Sin referencia de movimiento.</p><p id="motionStatus" role="status">Esperando cámara o video.</p><div class="motionStats"><div><small>Ciclos detectados</small><strong id="reps">0</strong></div><div><small>Similares a referencia</small><strong id="matches">0</strong></div></div><small>Usá el mismo lado, orientación y técnica. Solo ciclos con retorno a la posición inicial.</small></div></section>
+      <section class="panel"><p class="eyebrow">02 / COMPARACIÓN</p><div id="score" class="score">—<small> / 100</small></div><p id="feedback" aria-live="polite">Esperando una postura de referencia.</p><small>Similitud angular (heurística), no calidad marcial ni diagnóstico.</small><div id="angles"></div></section>
+      <section class="panel coach-ia-panel" id="coach-ia-panel"><div class="coach-ia-header"><div class="coach-ia-title"><div class="coach-ia-icon">🤖</div><span>Coach IA — Priorizador de Correcciones</span></div><div class="coach-ia-mode-toggle"><label for="coach-ia-mode">Modo:</label><select id="coach-ia-mode" class="coach-ia-mode-select"><option value="ollama">Ollama (Offline, $0)</option><option value="nebius">Nebius (Cloud)</option></select></div></div><div class="coach-ia-status ollama" id="coach-ia-status"><span class="coach-ia-status-dot"></span><span id="coach-ia-status-text">Modo Ollama (Offline, $0) — Listo</span></div><div class="coach-ia-api-key-input" id="nebius-api-key-input" style="display: none;"><input type="password" id="nebius-api-key" class="coach-ia-api-input" placeholder="NEBIUS_API_KEY (server-only)"><button id="coach-ia-set-api-key" class="coach-ia-btn secondary">Guardar Key</button></div><div class="coach-ia-feedback-list" id="coach-ia-feedback-list"><div class="coach-ia-empty"><div class="coach-ia-empty-icon">📝</div><p class="coach-ia-empty-text">No hay feedback aún. Las correcciones de sesión se acumulan aquí.</p></div></div><div class="coach-ia-actions"><button id="coach-ia-analyze" class="coach-ia-btn primary">🔍 Analizar y Priorizar</button><button id="coach-ia-clear" class="coach-ia-btn secondary">🗑️ Limpiar</button></div><div class="coach-ia-analysis" id="coach-ia-analysis" style="display: none;"><div class="coach-ia-analysis-header"><h3 class="coach-ia-analysis-title">📊 Análisis Priorizado</h3><div class="coach-ia-analysis-meta"><span id="analysis-mode">Modo: —</span><span id="analysis-time">Tiempo: —ms</span><span id="analysis-feedback-count">Feedback: —</span></div></div><div class="coach-ia-temas" id="coach-ia-temas"></div><div class="coach-ia-resumen" id="coach-ia-resumen"></div></div></section></aside></div>
+    <section class="panel history"><div class="stagebar"><b>03 / HISTORIAL LOCAL</b><div class="actions"><button id="export">Exportar JSON</button><button id="clearHistory">Borrar historial</button><label class="button" tabindex="0" id="importLabel">Importar respaldo<input id="import" type="file" accept="application/json,.json" hidden></label></div></div><p id="historyNotice" role="status"></p><div id="history">Sin sesiones todavía.</div></section>
+    <section class="panel history"><div class="stagebar"><b>04 / HISTORIAL DE MOVIMIENTOS</b><div class="actions"><button id="exportMotion">Exportar movimientos</button><button id="clearMotionHistory">Borrar historial</button><label class="button" tabindex="0" id="importMotionLabel">Importar movimientos<input id="importMotion" type="file" accept="application/json,.json" hidden></label></div></div><p id="motionHistoryNotice" role="status"></p><div id="motionHistory">Sin sesiones de movimiento.</div></section><footer>KiAi v0.3.1-merry-shipmas · Prototipo de hackathon · Video procesado en el navegador; el motor externo se carga localmente. Ollama (offline, $0) por defecto · Nebius opcional. No reemplaza a un instructor.</footer></main>
+<script type="module" src="/src/coach-ia.mjs"></script>
+<script type="module" src="/src/app.mjs"></script>
 </body>
 </html>
