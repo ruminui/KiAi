@@ -2,17 +2,33 @@
 
 Versión portable de KiAi Web - Coach de movimiento con IA 100% local.
 
-## Uso Rápido
+## Uso Rápido (Recomendado) — Launchers Incluidos
 
 ```bash
 # Descomprimir y entrar al directorio
 unzip kiai-web-portable.zip
 cd kiai-web-portable
 
-# Servir con Python (requiere Python 3)
-python -m http.server 8080 --directory web/public
+# Linux / macOS
+chmod +x kiai.sh          # Solo la primera vez
+./kiai.sh                 # Inicia servidor, abre navegador, Ctrl+C para parar
 
-# Abrir en navegador: http://localhost:8080
+# Windows
+kiai.bat                  # Inicia servidor, abre navegador, cierra ventana para parar
+```
+
+> **Los launchers `kiai.sh` / `kiai.bat` hacen todo automáticamente:**
+> 1. Verifican si el puerto 18743 está libre (evitan segunda instancia)
+> 2. Inician `kiai-desktop` / `kiai-desktop.exe` (binario Go embebido)
+> 3. Abren el navegador en `http://127.0.0.1:18743`
+> 4. **Teardown limpio**: Ctrl+C o cerrar ventana → libera cámara, no deja procesos zombi
+
+## Uso Alternativo (Python)
+
+```bash
+# Requiere Python 3
+python -m http.server 8080 --directory web/public
+# Abrir: http://localhost:8080
 ```
 
 ## Requisitos
@@ -49,6 +65,10 @@ python -m http.server 8080 --directory web/public
 
 ```
 web/public/
+├── kiai.sh             # Launcher Linux/macOS (portable)
+├── kiai.bat            # Launcher Windows (portable)
+├── kiai-desktop        # Binario Go Linux (servidor embebido)
+├── kiai-desktop.exe    # Binario Go Windows (servidor embebido)
 ├── index.html          # App principal
 ├── style.css           # Dojo Theme completo
 ├── sw.js               # Service Worker (cache-first app shell)
