@@ -101,17 +101,6 @@
   color: var(--dojo-green);
 }
 
-.coach-ia-status.nebius {
-  background: rgba(52, 152, 219, 0.12);
-  border-color: rgba(52, 152, 219, 0.3);
-  color: var(--dojo-blue);
-}
-
-.coach-ia-status.nebius-error {
-  background: rgba(192, 57, 43, 0.12);
-  border-color: rgba(192, 57, 43, 0.3);
-  color: var(--dojo-red);
-}
 
 .coach-ia-status-dot {
   width: 10px;
@@ -121,8 +110,7 @@
 }
 
 .coach-ia-status.ollama .coach-ia-status-dot { background: var(--dojo-green); box-shadow: 0 0 8px var(--dojo-green); }
-.coach-ia-status.nebius .coach-ia-status-dot { background: var(--dojo-blue); box-shadow: 0 0 8px var(--dojo-blue); }
-.coach-ia-status.nebius-error .coach-ia-status-dot { background: var(--dojo-red); box-shadow: 0 0 8px var(--dojo-red); }
+
 
 .coach-ia-feedback-list {
   max-height: 220px;
