@@ -37,13 +37,17 @@
 - **Speed up** any loading times in post (keep total ≤30s)
 - **Show real camera feed** — not a static image
 
-### Key Messages to Convey
+### Key Messages to Convey (Post-Recovery State — Release v0.3.1)
 1. **Offline-first:** Works without internet (Ollama default)
 2. **Privacy:** Camera feed never leaves machine
 3. **Smart grouping:** Feedback auto-categorized by technique
 4. **Actionable:** Top 3–5 fixes, not raw data
 5. **Optional cloud:** Nebius toggle for enhanced analysis
 6. **Open source:** Apache-2.0, community-driven
+7. **Dojo Theme:** Refined UI with streak badge, progress bar, micro-feedback
+8. **Coach IA 100% Local:** Default Ollama, optional Nebius toggle
+9. **Release v0.3.1 Published:** Web/Linux/Windows portable artifacts on GitHub Releases
+10. **Sound Spec Defined:** Web Audio API + Web Speech API (spec ready, not implemented)
 
 ---
 
@@ -68,11 +72,11 @@
 ### 🔴 BLOQUEAN SUBMIT (Debe estar TODO listo)
 - [ ] Video recorded (≤30s, MP4, 1080p) — **Owner: Jorge + OpenCode** | **19 Dic**
 - [ ] Video uploaded to Merry Shipmas submission platform — **Owner: DJ Scihacker** | **20 Dic 07:59 UTC**
-- [ ] Repository public: `ruminui/KiAi` (main + agentverse + powerup-coach-ia branches) — **Owner: OpenCode** | **18 Dic**
+- [ ] Repository public: `ruminui/KiAi` (main + agentverse + powerup-coach-ia + orc/reconcile-coach-p0 branches) — **Owner: OpenCode** | **18 Dic**
 - [ ] License: Apache-2.0 with `LICENSE`, `NOTICE`, `CHECKLIST-PI.md` — ✅ **DONE** (commit `af1e3c0`)
 - [ ] README: Badges, donation buttons, setup instructions — ✅ **DONE**
 - [ ] Desktop: `KiAi.exe` builds, runs, camera works — ✅ **DONE** (build SUCCESS)
-- [ ] Tests: 75 passing (64 engine/motion + 9 Coach IA + 2 Go) — ✅ **DONE**
+- [ ] Tests: 77 passing (64 engine/motion + 11 Coach IA + 2 Coach Integration + 2 Go) — ✅ **DONE**
 - [ ] Coach IA: Ollama default + Nebius optional toggle — ✅ **DONE**
 - [ ] NEBIUS_API_KEY: server-only, never in repo/frontend — ✅ **DONE**
 - [ ] COSTOS.md v2: team-level metrics updated — ✅ **DONE**
@@ -80,20 +84,23 @@
 - [ ] STORE-LISTING.md: Boxing MVP ready for 3 stores — ✅ **DONE**
 - [ ] Agentverse branch: `agentverse` pushed (commit `0114ed8`) — ✅ **DONE**
 - [ ] Private repo: `DJ-Scihacker/kiai-registro` with onboarding docs — ✅ **DONE**
+- [ ] Release v0.3.1: GitHub Release published with artifacts (Web/Linux/Windows) — ✅ **DONE**
 
-### 🟡 ESTÉTICA/UI (Nuevos requisitos - prioridad tras submit blockers)
-- [ ] DESIGN.md creado con paleta Dojo Theme (hex exactos, contraste AA, dark mode) — ✅ **DONE**
-- [ ] style.css actualizado con variables CSS Dojo Theme — ✅ **DONE**
-- [ ] coach-ia.css actualizado con prioridades visuales (rojo/naranja/ámbar/verde) — ✅ **DONE**
-- [ ] index.html: streak badge en header, technique progress bar, micro-feedback classes — ✅ **DONE**
-- [ ] app.js: streak logic, progress bar updates, viewport flash on keypoint detection — ✅ **DONE**
-- [ ] Contraste verificado: todos los colores texto pasan WCAG AA — ✅ **DONE**
-- [ ] Micro-feedback: flash dorado (200ms) en detección, pulso verde en match, sacudida roja en error — ✅ **DONE**
-- [ ] Streak/racha visible en header con animación pulse — ✅ **DONE**
-- [ ] Barra de progreso de técnica (0-100%) con gradiente dorado — ✅ **DONE**
+### 🟡 ESTÉTICA/UI (Post-recuperación Luciano — ✅ COMPLETADO)
+- [x] DESIGN.md creado con paleta Dojo Theme (hex exactos, contraste AA, dark mode)
+- [x] style.css actualizado con variables CSS Dojo Theme
+- [x] coach-ia.css actualizado con prioridades visuales (rojo/naranja/ámbar/verde)
+- [x] index.html: streak badge en header, technique progress bar, micro-feedback classes
+- [x] app.js: streak logic, progress bar updates, viewport flash on keypoint detection
+- [x] Contraste verificado: todos los colores texto pasan WCAG AA
+- [x] Micro-feedback: flash dorado (200ms) en detección, pulso verde en match, sacudida roja en error
+- [x] Streak/racha visible en header con animación pulse
+- [x] Barra de progreso de técnica (0-100%) con gradiente dorado
+- [x] Coach IA 100% Local: Default Ollama, optional Nebius toggle
+- [x] Sound Spec Defined: Web Audio API + Web Speech API (spec ready, not implemented)
 
 ### 🟢 DIFUSIÓN (Post-submit, mismo día)
-- [ ] DIFUSION.docx generado con guion video + 3 posts redes + checklist — **Owner: OpenCode** | **19 Dic**
+- [ ] DIFUSION.docx actualizado con estado post-recuperación — **Owner: OpenCode** | **19 Dic**
 - [ ] DIFUSION.pdf convertido desde .docx — **Owner: OpenCode** | **19 Dic**
 - [ ] Posts programados: X (Twitter), Instagram, LinkedIn — **Owner: DJ Scihacker** | **20 Dic**
 
@@ -118,7 +125,7 @@
 5. **Session Feedback** (4s): Tirar jab/cross → feedback aparece
 6. **Analysis Results** (4s): Click "Analizar" → temas agrupados con badges
 7. **Prioritized Fix List** (3s): Top 3 correcciones con prioridad visual
-8. **Cloud Mode Toggle** (3s): Cambiar a Nebius → "Modo: Nebius (Cloud)"
+7. **Cloud Mode Toggle** (3s): Cambiar a Nebius → "Modo: Nebius (Cloud)"
 8. **End Card** (2s): Logo + Apache-2.0 + "Merry Shipmas 2025"
 
 **Tips:**
@@ -129,98 +136,33 @@
 
 ---
 
-### 📱 Posts para Redes Sociales (Listos para Copiar/Pegar)
+## Caption Text (Copy-Paste Ready)
 
-#### Post 1 — X (Twitter) / Thread
 ```
-🥊 KiAi Boxing Coach — Merry Shipmas 2025 submission
-
-Native Windows app, 100% offline, privacy-first. Real-time pose estimation with MediaPipe + AI-powered feedback via local Ollama ($0) or optional Nebius cloud.
-
-🎯 Coach IA groups session feedback by technique → prioritized fix list (3-5 corrections)
-🔒 Camera feed never leaves your machine
-⚡ Task real < 20s non-negotiable
-📜 Apache-2.0 open source
-
-#MerryShipmas #AI #Boxing #OpenSource #OfflineFirst #PrivacyByDesign
-
-🔗 Demo: [link to video]
-🔗 Repo: https://github.com/ruminui/KiAi
-```
-
-#### Post 2 — Instagram (Carousel: video clip + 2-3 screenshots)
-```
-🥋 KiAi: Tu entrenador de boxeo con IA offline
-
-Swipe 👉 para ver:
-1. Demo en vivo: cámara + esqueleto MediaPipe
-2. Coach IA: feedback agrupado por técnica
-3. Correcciones priorizadas: top 3 fixes accionables
-4. Toggle Ollama (offline, $0) ↔ Nebius (cloud)
-
-✨ Características clave:
-• 100% offline por defecto (Ollama local)
-• Pose estimation en tiempo real
-• Feedback de voz + visual
-• Historial local persistente
-• Código abierto Apache-2.0
-
-#Boxing #AI #MachineLearning #OfflineAI #Privacy #OpenSource #MerryShipmas #KiAi #EdTech #FitnessTech
-```
-
-#### Post 3 — LinkedIn (Professional)
-```
-Introducing KiAi — An AI-powered boxing coach that runs 100% offline on your machine.
-
-Built for Merry Shipmas 2025 hackathon, KiAi demonstrates that privacy-first AI for movement analysis is not only possible but practical:
-
-🔧 Tech Stack:
-• MediaPipe Pose (local, WebAssembly)
-• Go desktop wrapper (Wails-like, no Electron)
-• Ollama for local LLM inference ($0 marginal cost)
-• Optional Nebius cloud for enhanced analysis
-• Apache-2.0 licensed
-
-🎯 Key Innovation:
-The Coach IA panel automatically groups session feedback by technique (guard, jab, cross, kick, block) and generates a prioritized fix list of 3-5 actionable corrections — ranked by frequency and severity. All processing stays on-device unless you explicitly opt into cloud mode.
-
-💡 Why it matters:
-- No camera feed ever leaves your machine
-- Works in airplane mode
-- Zero marginal inference cost (Ollama on local hardware)
-- Instructor-validated reference system
-
-Open to feedback and contributions: github.com/ruminui/KiAi
-
-#AI #MachineLearning #ComputerVision #Privacy #OpenSource #EdTech #Boxing #MerryShipmas
+0:00  KiAi Boxing Coach — AI-Powered Feedback
+0:03  Native Windows app, 100% offline
+0:06  Real-time pose estimation (MediaPipe, local)
+0:10  Default: Ollama local LLM ($0, offline)
+0:14  Session feedback grouped by technique
+0:18  AI groups feedback by topic, prioritizes top 5
+0:22  3–5 actionable corrections per session
+0:25  Optional: Nebius cloud (API key server-only)
+0:28  Open Source • Offline-First • Privacy by Design
 ```
 
 ---
 
-### 📅 Cronograma de Publicación Sugerido
+## Post-Recovery Key Messages (Updated)
 
-| Plataforma | Cuándo | Qué |
-|------------|--------|-----|
-| **X (Twitter)** | 20 Dic 08:00 UTC | Thread principal + video |
-| **Instagram** | 20 Dic 10:00 UTC | Carousel (video clip + screenshots) |
-| **LinkedIn** | 20 Dic 12:00 UTC | Post profesional |
-| **GitHub** | 20 Dic 08:00 UTC | Release tag + release notes |
-| **Discord/Comunidad** | 20 Dic 14:00 UTC | Announcement con link |
-
----
-
-### ✅ Checklist de Difusión (Día del Submit)
-
-- [ ] Video renderizado final (MP4, ≤30s, 1080p)
-- [ ] Video subido a plataforma de submission Merry Shipmas
-- [ ] DIFUSION.docx y DIFUSION.pdf en `kiai-registro/` commiteados
-- [ ] 3 posts redactados y revisados (copiar de arriba)
-- [ ] Capturas de pantalla para Instagram (3-4 imágenes: camera+skeleton, coach IA panel, analysis results, mode toggle)
-- [ ] Release tag en GitHub: `v0.3.1-merry-shipmas`
-- [ ] Release notes con: SHA256 del exe, changelog, links
-- [ ] Posts programados o listos para publicar manualmente
-- [ ] Hashtags confirmados: `#MerryShipmas #AI #Boxing #OpenSource #OfflineFirst #PrivacyByDesign`
-- [ ] Links funcionales: repo, video, release, STORE-LISTING.md
+1. **Offline-first:** Works without internet (Ollama default)
+2. **Privacy:** Camera feed never leaves machine
+3. **Smart grouping:** Feedback auto-categorized by technique
+4. **Actionable:** Top 3–5 fixes, not raw data
+5. **Optional cloud:** Nebius toggle for enhanced analysis
+6. **Open source:** Apache-2.0, community-driven
+3. **Dojo Theme:** Refined UI with streak badge, progress bar, micro-feedback
+4. **Coach IA 100% Local:** Default Ollama, optional Nebius toggle
+5. **Sound Spec Defined:** Web Audio API + Web Speech API (spec ready, not implemented)
 
 ---
 

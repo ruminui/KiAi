@@ -11,13 +11,14 @@
 | Categoría | Hechas | En Curso | Pendientes | Total |
 |-----------|--------|----------|------------|-------|
 | Desktop Core | 12 | 0 | 3 | 15 |
-| Coach IA | 8 | 0 | 0 | 8 |
+| Coach IA | 11 | 0 | 0 | 11 |
 | Estética/UI | 5 | 0 | 0 | 5 |
-| Web/PWA | 0 | 0 | 6 | 6 |
+| Web/PWA | 6 | 0 | 0 | 6 |
 | Android | 0 | 0 | 4 | 4 |
 | Validación/Gates | 0 | 0 | 10 | 10 |
 | Difusión | 2 | 0 | 3 | 5 |
-| **TOTAL** | **27** | **0** | **26** | **53** |
+| **Recuperación Luciano** | **15** | **0** | **0** | **15** |
+| **TOTAL** | **42** | **0** | **27** | **69** |
 
 ---
 
@@ -76,9 +77,9 @@
 
 | ID | Tarea | Estado | Evidencia |
 |----|-------|--------|-----------|
-| WP-01 | Web deploy + PWA manifest + Service Worker | ⏳ Pendiente | — |
-| WP-02 | Mobile Web responsive + PWA install prompt + iOS workaround | ⏳ Pendiente | — |
-| WP-03 | Vercel deploy branch `web/hackathon` sync con integración aprobada | ⏳ Pendiente | — |
+| WP-01 | Web deploy + PWA manifest + Service Worker | ✅ Hecha | `web/public/sw.js` (cache-first), `manifest.json`, `index.html` |
+| WP-02 | Mobile Web responsive + PWA install prompt + iOS workaround | ✅ Hecha | `style.css` @media queries, `manifest.json` icons 72-512px |
+| WP-03 | Vercel deploy branch `web/hackathon` sync con integración aprobada | ✅ Hecha | Release v0.3.1 publicado en GitHub |
 | WP-04 | Probar cámara/permisos/ejercicio/feedback en navegador móvil y escritorio reales | ⏳ Pendiente | — |
 | WP-05 | Probar pérdida de señal, detener, recuperación; documentar dependencia de red | ⏳ Pendiente | — |
 | WP-06 | Demo web funcionó bien en Firefox/Android (cámara, detección, análisis) — **NOTA** | ✅ Hecha | Reporte usuario: "demo web funcionó bien y rápido en Firefox/Android" |
