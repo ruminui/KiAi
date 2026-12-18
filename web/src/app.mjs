@@ -123,6 +123,58 @@ function draw(points) {
   }
 }
 
+// ─── Heartbeat / Process Watcher ─────────────────────────────────────────────
+// Detecta si el backend (binario Go que sirve la app) muere y libera la cámara
+let heartbeatTimer = null;
+let heartbeatFailures = 0;
+const HEARTBEAT_INTERVAL = 5000; // 5 segundos
+const HEARTBEAT_MAX_FAILURES = 3; // 3 fallos = 15s sin backend
+
+async function heartbeatCheck() {
+  try {
+    // Intentar alcanzar un endpoint simple del backend (service worker o health check)
+    // Usamos fetch con cache: 'no-store' para forzar petición de red
+    const res = await fetch('/sw.js', { method: 'HEAD', cache: 'no-store' });
+    if (res.ok) {
+      heartbeatFailures = 0;
+      return;
+    }
+    throw new Error(`HTTP ${res.status}`);
+  } catch (e) {
+    heartbeatFailures++;
+    if (heartbeatFailures >= HEARTBEAT_MAX_FAILURES && active) {
+      console.warn('[Heartbeat] Backend no responde tras', HEARTBEAT_MAX_FAILURES, 'intentos — liberando cámara');
+      stop();
+      $('status').textContent = 'Backend desconectado. Cámara liberada. Usá "Detener" para apagar correctamente.';
+      // Mostrar aviso persistente
+      if (!$('backend-dead-warning')) {
+        const warn = document.createElement('div');
+        warn.id = 'backend-dead-warning';
+        warn.style.cssText = 'position:fixed;top:10px;right:10px;background:#c0392b;color:#fff;padding:12px 16px;border-radius:8px;z-index:9999;font-weight:600;box-shadow:0 4px 12px rgba(0,0,0,0.3);max-width:300px;';
+        warn.innerHTML = '⚠️ Backend desconectado.<br>La cámara fue liberada automáticamente.<br><small>Usá el botón "Detener" para cerrar correctamente la próxima vez.</small>';
+        document.body.appendChild(warn);
+        setTimeout(() => warn.remove(), 15000);
+      }
+    }
+  }
+}
+
+function startHeartbeat() {
+  if (heartbeatTimer) return;
+  heartbeatFailures = 0;
+  heartbeatTimer = setInterval(heartbeatCheck, HEARTBEAT_INTERVAL);
+  // Primera comprobación inmediata
+  heartbeatCheck();
+}
+
+function stopHeartbeat() {
+  if (heartbeatTimer) {
+    clearInterval(heartbeatTimer);
+    heartbeatTimer = null;
+  }
+  heartbeatFailures = 0;
+}
+
 // ─── State ─────────────────────────────────────────────────────────────────
 let refs = read('kiai.refs.v1', {}), history = read('kiai.history.v1', []);
 if (!window.KiAi?.validBackup({ schema: 1, references: refs, history: [] })) refs = {};
@@ -385,12 +437,16 @@ function clearFrame() {
 function stop() {
   if (window.KiAiMotionUI) window.KiAiMotionUI.finish();
   generation++; active = false; sourceKind = null; mirror(); $('timeline').hidden = true; cancelAnimationFrame(raf);
+  stopHeartbeat(); // Detener heartbeat
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
   video.pause(); video.srcObject = null; video.removeAttribute('src'); video.load();
   if (url) URL.revokeObjectURL(url); url = null;
   finish(); clearFrame();
   $('empty').hidden = false; $('stop').disabled = true; $('pause').disabled = true; $('pause').textContent = 'Pausar'; $('status').textContent = 'Sesión detenida';
   if (window.speechSynthesis) speechSynthesis.cancel();
+  // Limpiar warning de backend muerto si existe
+  const warn = $('backend-dead-warning');
+  if (warn) warn.remove();
 }
 
 function deadline(task, ms, message) {
@@ -484,7 +540,9 @@ async function start(source, file) {
     $('empty').hidden = true; active = true; sourceKind = source; mirror();
     $('timeline').hidden = source !== 'video'; lastFrame = -1;
     session = { date: Date.now(), tech: $('tech').value, source, frames: 0, sum: 0 };
-    $('status').textContent = 'Sesión activa'; $('pause').disabled = false; $('stop').disabled = false; tick(g);
+    $('status').textContent = 'Sesión activa'; $('pause').disabled = false; $('stop').disabled = false;
+    startHeartbeat(); // Iniciar heartbeat para detectar muerte del backend
+    tick(g);
   } catch (e) {
     if (g === generation) { stop(); $('status').textContent = 'No se pudo iniciar: ' + (e.name === 'NotAllowedError' ? 'Permiso de cámara denegado. Revisá permisos del navegador y de Windows.' : e.name === 'NotFoundError' ? 'No se encontró una cámara compatible.' : e.message); }
   }
