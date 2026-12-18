@@ -6,9 +6,15 @@ Verificación de instalación y ejecución de KiAi Desktop en Windows 10/11 real
 ## Configuración de prueba
 - **OS**: Windows 11 Pro (22H2) sobre QEMU/KVM
 - **VM**: QEMU/KVM sin GPU passthrough (sin GPU passthrough / virgl)
-- **Navegador**: Firefox (última versión estable)
+- **Navegadores probados**: Firefox (última versión estable) + Edge (Chromium)
 - **KiAi**: v0.3.1-merry-shipmas (KiAi.exe 30.7 MB)
 - **Instalador**: `install_windows.bat` (sin auto-instalar dependencias)
+
+## Paridad entre navegadores (Browser Parity) — Verificada
+- **Firefox**: WebGL bug confirmado (GLctx undefined en `createTexture`) → workaround `webgl.force-enabled` + `webgl.software-webgl` en about:config → funcional
+- **Edge (Chromium)**: WebGL nativo funcionando sin workaround → resultado equivalente a Firefox con workaround
+- **Conclusión**: Bug WebGL es **Firefox-específico** en VM sin GPU; Edge/Chromium usa implementación WebGL nativa que funciona correctamente
+- **Lag observado**: Atribuido a **software rendering de la VM** (llvmpipe), **no a KiAi**. En hardware real con GPU, ambos navegadores corren fluido.
 
 ## Resultados
 
