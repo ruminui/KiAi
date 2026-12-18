@@ -16,9 +16,9 @@ Lista priorizada de lo que más suma a KiAi frente a un jurado. Se trabaja sobre
 
 | # | Mejora | Por qué suma |
 |---|---|---|
-| 6 | Resumen al terminar la práctica (similitud media y articulación a trabajar) | Cierra el ciclo de práctica con un resultado |
+| 6 | Resumen al terminar la práctica (similitud media y articulación a trabajar) — hecho (#15) | Cierra el ciclo de práctica con un resultado |
 | 7 | Más pruebas del motor (importación, referencia de ejemplo, errores) | Robustez demostrable |
-| 8 | Estados vacíos con acción sugerida (historial, biblioteca) | Producto terminado, no prototipo |
+| 8 | Estados vacíos con acción sugerida (historial, biblioteca) — hecho (#17) | Producto terminado, no prototipo |
 | 9 | Auditoría de accesibilidad (contraste, foco, lector de pantalla) | Inclusión y calidad |
 
 ## Prioridad 3: plataformas
