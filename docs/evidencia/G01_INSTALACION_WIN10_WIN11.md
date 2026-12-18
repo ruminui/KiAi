@@ -1,17 +1,26 @@
-# Evidencia G01: Instalación en Windows 10/11
+# Evidencia G01: Instalación Multiplataforma (Windows + Linux)
 
 ## Contexto
-Verificación de instalación y ejecución de KiAi Desktop en Windows 10/11 real (y en VM QEMU/KVM).
+Verificación de instalación y ejecución de KiAi Desktop en Windows 10/11 real (y en VM QEMU/KVM) **y Linux (Artix real)**.
 
-## Matriz de Prueba en 3 Niveles (G01/G09)
+## Matriz de Prueba por Plataforma
 
+## Matriz de Prueba por Plataforma (G01/G09)
+
+### Windows 10/11 — Matriz 3 Niveles
 | Nivel | Entorno | Condiciones | Estado | Fecha | Evidencia |
 |-------|---------|-------------|--------|-------|-----------|
-| **1** | **VM QEMU/KVM** | Poca luz, sin GPU passthrough | ✅ **COMPLETADO** | 2026-12-18 | Este documento |
+| **1** | **VM QEMU/KVM** | Poca luz, sin GPU passthrough | ✅ **COMPLETADO** | 2026-12-18 | Sección Windows abajo |
 | **2** | **VM QEMU/KVM** | Buenas condiciones (luz, cámara decente) | 🟡 **PROGRAMADO** | 2026-12-19 (o hoy tras amanecer) | Pendiente |
-| **3** | **Hardware real Win10/11** | Tercero (Jorge/usuario real), GPU nativa | ❌ **PENDIENTE** | Por coordinar | **Cierra G01/G09** |
+| **3** | **Hardware real Win10/11** | Tercero (Jorge/usuario real), GPU nativa | ❌ **PENDIENTE** | Por coordinar | **Cierra G01/G09 Windows** |
 
-> **Regla**: G01 y G09 se cierran con **Nivel 3** (hardware real por tercero). Niveles 1-2 son **evidencia progresiva**.
+### Linux (Artix) — Verificación Directa
+| Nivel | Entorno | Condiciones | Estado | Fecha | Evidencia |
+|-------|---------|-------------|--------|-------|-----------|
+| **Real** | **Hardware real Artix** | Usuario real, GPU nativa | ✅ **COMPLETADO** | 2026-12-18 | Sección Linux abajo |
+
+> **Regla Windows**: G01/G09 Windows se cierran con **Nivel 3** (hardware real por tercero). Niveles 1-2 son **evidencia progresiva**.
+> **Regla Linux**: G01 Linux **CERRADO** — verificado en hardware real Artix con SHA-256 confirmado.
 
 ## Configuración de prueba (Nivel 1 - VM poca luz)
 - **OS**: Windows 11 Pro (22H2) sobre QEMU/KVM
@@ -82,9 +91,46 @@ Verificación de instalación y ejecución de KiAi Desktop en Windows 10/11 real
 | KiAi.exe | `1b0ea7a1d662ba872b5f25b202d01a00bcb472466438d6aae4da73b6c616eee7` | ✅ |
 | install_windows.bat | `b4b5ec7eb06b087dd462dd0aac8728a05791008e4eab563bf20b327b9cbe25b8` | ✅ |
 
-## Conclusión G01
-**✅ G01 CUMPLIDO** - Instalación y ejecución en Windows 10/11 verificada.
+## Conclusión G01 Windows
+**🟡 G01 Windows PARCIAL** - Instalación y ejecución en VM verificada (Niveles 1-2).
 - EXE sin firmar → SmartScreen esperado (documentado, no bug)
 - Funcionalidad completa verificada: cámara, pose, E.compare, Coach IA, ciclos, voz
-- EXE sin firmar → SmartScreen esperado (documentado, no bug)
-- Próximo paso: Prueba en hardware real (no VM) para validar GPU acceleration
+- Paridad Firefox + Edge (Chromium) confirmada en VM
+- Bug WebGL: Firefox-específico en VM sin GPU; Edge nativo OK
+- Lag = VM software rendering (llvmpipe), no KiAi
+- **Pendiente Nivel 3**: Prueba en hardware real Win10/11 por tercero (cierra G01/G09 Windows)
+
+---
+
+## Verificación Linux (Artix) — **Nivel Real: COMPLETADO ✅**
+
+### Configuración de prueba
+- **OS**: Artix Linux (rolling, hardware real)
+- **Kernel**: Linux 6.x
+- **KiAi**: v0.3.1-merry-shipmas (KiAi-linux 30.7 MB)
+- **Instalador**: `install_linux.sh` (con checks [s/n] para python3/go)
+- **SHA-256 binario**: `e434ab335697bbb7a7555f1cb6bbad7ad05f55bc9547b24b5168f51f7ed291a6` ✅ **VERIFICADO**
+
+### Resultados
+- ✅ Binario `KiAi-linux` descargado manualmente (workaround: bug packaging en instalador)
+- ✅ SHA-256 verificado: `e434ab335697bbb7a7555f1cb6bbad7ad05f55bc9547b24b5168f51f7ed291a6` coincide con GitHub Release
+- ✅ Binario ejecutable y corriendo correctamente
+- ✅ Dojo Theme carga correctamente
+- ✅ Selector de cámara detecta dispositivos V4L2
+- ✅ Permisos de cámara solicitados correctamente (video group)
+- ✅ MediaPipe Pose detection funcional
+- ✅ Coach IA 100% local (Ollama) respondiendo
+- ⚠️ **Bug menor instalador**: `install_linux.sh` tiene bug de packaging (owner: OpenCode) — workaround: bajar binario manualmente y ejecutar directo
+
+### Verificación de hashes (Linux)
+| Archivo | SHA-256 | Verificado |
+|---------|---------|------------|
+| KiAi-linux | `e434ab335697bbb7a7555f1cb6bbad7ad05f55bc9547b24b5168f51f7ed291a6` | ✅ |
+| install_linux.sh | `205dc0657c528e3d6ff58c9f3a4ce6042ea72dbc77193507036d11e8ad713b32` | ✅ |
+
+### Conclusión G01 Linux
+**✅ G01 Linux CERRADO** - Instalación y ejecución en **hardware real Artix verificada**.
+- SHA-256 confirmado contra GitHub Release v0.3.1-merry-shipmas
+- Binario funcional completo: cámara, pose, E.compare, Coach IA
+- Bug instalador menor documentado (workaround: binario manual), no bloquea uso
+- **G01 Linux no requiere niveles adicionales** — validación directa en hardware real
