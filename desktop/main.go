@@ -20,9 +20,9 @@ import (
 //go:embed app/*
 var assets embed.FS
 
-const version = "0.3.1"
+const version = "0.3.2"
 const address = "127.0.0.1:18743"
-const health = "KIAI_DESKTOP_0.3.1"
+const health = "KIAI_DESKTOP_0.3.2"
 
 func handler(w http.ResponseWriter, r *http.Request) {
 	if r.Host != address {
@@ -124,10 +124,10 @@ func install() error {
 	if e != nil { return e }
 	dst := filepath.Join(dir, "KiAi.exe")
 	if e = copyVerified(src, dst); e != nil { return e }
-	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", `$ErrorActionPreference='Stop'; $desktop=[Environment]::GetFolderPath('DesktopDirectory'); if(-not $desktop){throw 'Desktop unavailable'}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desktop 'KiAi Desktop 0.3.1.lnk')); $s.TargetPath=$env:KIAI_INSTALL_TARGET; $s.WorkingDirectory=Split-Path $env:KIAI_INSTALL_TARGET; $s.Description='KiAi Desktop 0.3.1'; $s.Save()`)
+	cmd := exec.Command("powershell.exe", "-NoProfile", "-NonInteractive", "-Command", `$ErrorActionPreference='Stop'; $desktop=[Environment]::GetFolderPath('DesktopDirectory'); if(-not $desktop){throw 'Desktop unavailable'}; $s=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $desktop 'KiAi Desktop 0.3.2.lnk')); $s.TargetPath=$env:KIAI_INSTALL_TARGET; $s.WorkingDirectory=Split-Path $env:KIAI_INSTALL_TARGET; $s.Description='KiAi Desktop 0.3.2'; $s.Save()`)
 	cmd.Env = append(os.Environ(), "KIAI_INSTALL_TARGET="+dst)
 	if b, e := cmd.CombinedOutput(); e != nil { return fmt.Errorf("Aplicacion copiada en %s, pero fallo el acceso directo: %s %w", dst, b, e) }
-	fmt.Println("Instalado correctamente:", dst, "\nAcceso directo: KiAi Desktop 0.3.1")
+	fmt.Println("Instalado correctamente:", dst, "\nAcceso directo: KiAi Desktop 0.3.2")
 	return nil
 }
 func main() {

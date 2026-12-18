@@ -438,15 +438,25 @@ function stop() {
   if (window.KiAiMotionUI) window.KiAiMotionUI.finish();
   generation++; active = false; sourceKind = null; mirror(); $('timeline').hidden = true; cancelAnimationFrame(raf);
   stopHeartbeat(); // Detener heartbeat
+  stopAutoBrightness(); // Detener auto-brillo
   if (stream) stream.getTracks().forEach(t => t.stop()); stream = null;
   video.pause(); video.srcObject = null; video.removeAttribute('src'); video.load();
+  video.style.filter = 'none'; // Reset brightness filter
   if (url) URL.revokeObjectURL(url); url = null;
   finish(); clearFrame();
-  $('empty').hidden = false; $('stop').disabled = true; $('pause').disabled = true; $('pause').textContent = 'Pausar'; $('status').textContent = 'Sesión detenida';
+  $('empty').hidden = false; 
+  $('stop').disabled = true; 
+  $('pause').disabled = true; 
+  $('pause').textContent = 'Pausar'; 
+  $('exit').disabled = true;
+  $('.camera-controls')?.classList.add('hidden');
+  $('status').textContent = 'Sesión detenida';
   if (window.speechSynthesis) speechSynthesis.cancel();
   // Limpiar warning de backend muerto si existe
   const warn = $('backend-dead-warning');
   if (warn) warn.remove();
+  // Ocultar framing hint
+  $('#framingHint')?.classList.add('hidden');
 }
 
 function deadline(task, ms, message) {
@@ -474,6 +484,62 @@ function results(r) {
   lastResult = performance.now();
   current = window.KiAi?.measure(r.poseWorldLandmarks, r.poseLandmarks);
   draw(r.poseLandmarks);
+  
+  // ─── Framing hint: detectar si el cuerpo no entra en frame ──────────────────
+  const landmarks = r.poseLandmarks;
+  if (landmarks && landmarks.length >= 33) {
+    // Verificar puntos clave: hombros (11,12), caderas (23,24), rodillas (25,26), tobillos (27,28)
+    const keyPoints = [11, 12, 23, 24, 25, 26, 27, 28];
+    let minX = 1, maxX = 0, minY = 1, maxY = 0;
+    let visibleCount = 0;
+    for (const idx of keyPoints) {
+      const lm = landmarks[idx];
+      if (lm && lm.visibility > 0.5) {
+        visibleCount++;
+        minX = Math.min(minX, lm.x);
+        maxX = Math.max(maxX, lm.x);
+        minY = Math.min(minY, lm.y);
+        maxY = Math.max(maxY, lm.y);
+      }
+    }
+    const hintEl = $('framingHint');
+    const margin = 0.08; // 8% de margen
+    const width = maxX - minX;
+    const height = maxY - minY;
+    
+    if (visibleCount >= 4) { // Al menos 4 puntos clave visibles
+      if (minX < margin || maxX > 1 - margin || minY < margin || maxY > 1 - margin) {
+        // Cuerpo tocando bordes - necesita reencuadre
+        let hint = '';
+        if (minX < margin && maxX > 1 - margin) {
+          hint = '🔴 ALÉJATE — Cuerpo muy ancho para el encuadre';
+        } else if (minY < margin && maxY > 1 - margin) {
+          hint = '🔴 ALÉJATE — Cuerpo muy alto para el encuadre';
+        } else if (width < 0.3 && height < 0.3) {
+          hint = '🟢 ACERCATE — Cuerpo muy pequeño, acercate a la cámara';
+        } else if (minX < margin) {
+          hint = '🟡 MOVETE A LA DERECHA';
+        } else if (maxX > 1 - margin) {
+          hint = '🟡 MOVETE A LA IZQUIERDA';
+        } else if (minY < margin) {
+          hint = '🟡 BAJÁ LA CÁMARA O SUBI';
+        } else if (maxY > 1 - margin) {
+          hint = '🟡 SUBI LA CÁMARA O BAJÁ';
+        }
+        if (hint && hintEl) {
+          hintEl.textContent = hint;
+          hintEl.classList.remove('hidden');
+        }
+      } else if (hintEl) {
+        // Cuerpo bien encuadrado
+        hintEl.classList.add('hidden');
+      }
+    } else if (hintEl) {
+      // Pocos puntos visibles - no se puede determinar encuadre
+      hintEl.classList.add('hidden');
+    }
+  }
+  
   const tech = $('tech').value, keys = window.KiAi?.TECH?.[tech];
   if (!window.KiAi?.complete(current, tech) && window.speechSynthesis) speechSynthesis.cancel();
   if ($('mode').value === 'motion') { renderMeasurements(tech); if (window.KiAiMotionUI) window.KiAiMotionUI.frame(current, frameTime, sourceKind, say); return }
@@ -540,7 +606,15 @@ async function start(source, file) {
     $('empty').hidden = true; active = true; sourceKind = source; mirror();
     $('timeline').hidden = source !== 'video'; lastFrame = -1;
     session = { date: Date.now(), tech: $('tech').value, source, frames: 0, sum: 0 };
-    $('status').textContent = 'Sesión activa'; $('pause').disabled = false; $('stop').disabled = false;
+    $('status').textContent = 'Sesión activa'; 
+    $('pause').disabled = false; $('stop').disabled = false; $('exit').disabled = false;
+    $('.camera-controls')?.classList.remove('hidden');
+    // Reset auto-brightness
+    autoBrightness = true;
+    brightnessValue = 0;
+    applyBrightness(0);
+    updateBrightnessUI();
+    if (sourceKind === 'webcam') startAutoBrightness();
     startHeartbeat(); // Iniciar heartbeat para detectar muerte del backend
     tick(g);
   } catch (e) {
@@ -551,11 +625,123 @@ async function start(source, file) {
 $('camera').onclick = () => start('webcam');
 $('file').onchange = e => { const f = e.target.files[0]; if (f) start('video', f); e.target.value = '' };
 $('stop').onclick = stop;
+$('exit').onclick = exitApp;
 $('pause').onclick = async () => {
   if (!active) return;
-  if (video.paused) { try { await video.play(); lastFrame = -1; $('pause').textContent = 'Pausar' } catch (e) { $('status').textContent = e.message } }
-  else { video.pause(); clearFrame(); $('pause').textContent = 'Reanudar'; if (stable) stable.reset(); if (window.speechSynthesis) speechSynthesis.cancel(); }
+  if (video.paused) {
+    try {
+      await video.play();
+      lastFrame = -1;
+      $('pause').textContent = 'Pausar';
+      // Reanudar track de cámara si estaba pausado
+      if (stream) stream.getVideoTracks().forEach(t => t.enabled = true);
+    } catch (e) { $('status').textContent = e.message }
+  } else {
+    video.pause();
+    clearFrame();
+    $('pause').textContent = 'Reanudar';
+    if (stable) stable.reset();
+    if (window.speechSynthesis) speechSynthesis.cancel();
+    // Suspender track de cámara SIN cerrar sesión
+    if (stream) stream.getVideoTracks().forEach(t => t.enabled = false);
+  }
 };
+
+// ─── Exit App (termina proceso + libera cámara) ───────────────────────────────
+function exitApp() {
+  // Enviar señal al backend para que termine (si hay endpoint)
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon('/api/exit', '');
+  }
+  stop();
+  $('status').textContent = 'Proceso terminado. Cámara liberada.';
+  // Deshabilitar controles de cámara
+  $('camera').disabled = false;
+  $('pause').disabled = true;
+  $('stop').disabled = true;
+  $('exit').disabled = true;
+  $('.camera-controls')?.classList.add('hidden');
+}
+
+// ─── Auto-brightness (estilo Meet) ────────────────────────────────────────────
+let autoBrightness = true;
+let brightnessValue = 0;
+let brightnessTimer = null;
+
+function applyBrightness(value) {
+  if (!video || video.readyState < 2) return;
+  // Usar CSS filter para ajustar brillo
+  // value: -100 a 100, donde 0 = normal
+  const filter = `brightness(${1 + value / 100})`;
+  video.style.filter = filter;
+}
+
+function updateBrightnessUI() {
+  const autoCb = $('autoBrightness');
+  const slider = $('brightness');
+  const valueEl = $('brightnessValue');
+  if (autoCb) autoCb.checked = autoBrightness;
+  if (slider) {
+    slider.disabled = autoBrightness;
+    slider.value = brightnessValue;
+  }
+  if (valueEl) valueEl.textContent = brightnessValue >= 0 ? '+' + brightnessValue : brightnessValue;
+}
+
+function autoBrightnessLoop() {
+  if (!autoBrightness || !active || video.paused || video.readyState < 2) return;
+  
+  // Calcular brillo promedio del frame actual
+  const tempCanvas = document.createElement('canvas');
+  tempCanvas.width = video.videoWidth;
+  tempCanvas.height = video.videoHeight;
+  const tempCtx = tempCanvas.getContext('2d');
+  tempCtx.drawImage(video, 0, 0, tempCanvas.width, tempCanvas.height);
+  const imageData = tempCtx.getImageData(0, 0, tempCanvas.width, tempCanvas.height);
+  const data = imageData.data;
+  let sum = 0;
+  for (let i = 0; i < data.length; i += 4) {
+    sum += (data[i] + data[i+1] + data[i+2]) / 3;
+  }
+  const avgBrightness = sum / (data.length / 4);
+  
+  // Target: ~120 (medio gris)
+  const target = 120;
+  const diff = target - avgBrightness;
+  const adjustment = Math.round(diff * 0.3); // factor de suavizado
+  
+  brightnessValue = Math.max(-100, Math.min(100, brightnessValue + adjustment));
+  applyBrightness(brightnessValue);
+  updateBrightnessUI();
+}
+
+function startAutoBrightness() {
+  if (brightnessTimer) return;
+  brightnessTimer = setInterval(autoBrightnessLoop, 500);
+}
+
+function stopAutoBrightness() {
+  if (brightnessTimer) {
+    clearInterval(brightnessTimer);
+    brightnessTimer = null;
+  }
+}
+
+$('autoBrightness')?.addEventListener('change', (e) => {
+  autoBrightness = e.target.checked;
+  if (autoBrightness) {
+    startAutoBrightness();
+  } else {
+    stopAutoBrightness();
+  }
+  updateBrightnessUI();
+});
+
+$('brightness')?.addEventListener('input', (e) => {
+  brightnessValue = parseInt(e.target.value, 10);
+  applyBrightness(brightnessValue);
+  updateBrightnessUI();
+});
 video.onended = () => { if (active) stop() };
 $('tech').onchange = () => { if (window.KiAiMotionUI) window.KiAiMotionUI.finish(); if (session) { const src = session.source; finish(); session = { date: Date.now(), tech: $('tech').value, source: src, frames: 0, sum: 0 } } refresh() };
 $('mode').onchange = () => { if (window.KiAiMotionUI) window.KiAiMotionUI.finish(); if (session) { const src = session.source; finish(); session = { date: Date.now(), tech: $('tech').value, source: src, frames: 0, sum: 0 } } refresh(); refresh() };
