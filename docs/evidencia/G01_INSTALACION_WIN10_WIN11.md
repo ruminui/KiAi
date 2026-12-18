@@ -7,34 +7,34 @@ Verificación de instalación y ejecución de KiAi Desktop en Windows 10/11 real
 
 ## Matriz de Prueba por Plataforma (G01/G09)
 
-### Windows 10/11 — Matriz 3 Niveles
+### Windows 10/11 — Matriz 3 Niveles (ACTUALIZADA 2026-12-18)
 | Nivel | Entorno | Condiciones | Estado | Fecha | Evidencia |
 |-------|---------|-------------|--------|-------|-----------|
-| **1** | **VM QEMU/KVM** | Poca luz, sin GPU passthrough | ✅ **COMPLETADO** | 2026-12-18 | Sección Windows abajo |
-| **2** | **VM QEMU/KVM** | Buenas condiciones (luz, cámara decente) | 🟡 **PROGRAMADO** | 2026-12-19 (o hoy tras amanecer) | Pendiente |
-| **3** | **Hardware real Win10/11** | Tercero (Jorge/usuario real), GPU nativa | ❌ **PENDIENTE** | Por coordinar | **Cierra G01/G09 Windows** |
+| **1** | **VM QEMU/KVM** | Poca luz, sin GPU passthrough, **solo Firefox** | ✅ **COMPLETADO (SMOKE)** | 2026-12-18 | Sección Windows abajo |
+| **2** | **VM QEMU/KVM** | Buenas condiciones (luz, cámara decente) | ❌ **CANCELADO** | — | No se invierte más en VM (límite disco impide instalar Chrome/Edge) |
+| **3** | **Hardware real Win10/11** | Tercero (Jorge/usuario real), GPU nativa, **Firefox + Chrome/Edge** | ❌ **PENDIENTE** | **19 Dic** | **Cierra G01/G09 Windows** — Responsable: Jorge + OpenCode |
 
 ### Linux (Artix) — Verificación Directa
 | Nivel | Entorno | Condiciones | Estado | Fecha | Evidencia |
 |-------|---------|-------------|--------|-------|-----------|
 | **Real** | **Hardware real Artix** | Usuario real, GPU nativa | ✅ **COMPLETADO** | 2026-12-18 | Sección Linux abajo |
 
-> **Regla Windows**: G01/G09 Windows se cierran con **Nivel 3** (hardware real por tercero). Niveles 1-2 son **evidencia progresiva**.
+> **Regla Windows**: G01/G09 Windows se cierran con **Nivel 3** (hardware real por tercero). **Nivel 1 = smoke test evidencia; Nivel 2 cancelado por límites VM**.
 > **Regla Linux**: G01 Linux **CERRADO** — verificado en hardware real Artix con SHA-256 confirmado.
 
-## Configuración de prueba (Nivel 1 - VM poca luz)
+## Configuración de prueba (Nivel 1 - VM poca luz - SMOKE TEST)
 - **OS**: Windows 11 Pro (22H2) sobre QEMU/KVM
 - **VM**: QEMU/KVM sin GPU passthrough (sin GPU passthrough / virgl)
-- **Navegadores probados**: Firefox (última versión estable) + Edge (Chromium)
+- **Navegador probado**: **Solo Firefox** (última versión estable) — Chrome/Edge no instalados por límite de disco VM
 - **KiAi**: v0.3.1-merry-shipmas (KiAi.exe 30.7 MB)
 - **Instalador**: `install_windows.bat` (sin auto-instalar dependencias)
 - **Iluminación**: Poca luz (condiciones adversas intencionales)
 
-## Paridad entre navegadores (Browser Parity) — Verificada (Nivel 1)
+## Paridad entre navegadores (Browser Parity) — **NO VERIFICADA EN VM** (límite disco)
 - **Firefox**: WebGL bug confirmado (GLctx undefined en `createTexture`) → workaround `webgl.force-enabled` + `webgl.software-webgl` en about:config → funcional
-- **Edge (Chromium)**: WebGL nativo funcionando sin workaround → resultado equivalente a Firefox con workaround
-- **Conclusión**: Bug WebGL es **Firefox-específico** en VM sin GPU; Edge/Chromium usa implementación WebGL nativa que funciona correctamente
-- **Lag observado**: Atribuido a **software rendering de la VM** (llvmpipe), **no a KiAi**. En hardware real con GPU, ambos navegadores corren fluido.
+- **Edge/Chrome (Chromium)**: **NO PROBADO EN VM** — instalación fallida por espacio en disco insuficiente
+- **Decisión**: No invertir más en VM. Paridad real se verifica en **Nivel 3 (hardware real, 19 Dic)**.
+- **Lag observado en Firefox VM**: Atribuido a **software rendering de la VM** (llvmpipe), **no a KiAi**. En hardware real con GPU, ambos navegadores corren fluido.
 
 ## Resultados
 
