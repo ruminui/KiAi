@@ -1,0 +1,9 @@
+[Desktop Entry]
+Name=KiAi
+Comment=Coach de movimiento con IA local
+Exec=KiAi
+Icon=kiai
+Terminal=false
+Type=Application
+Categories=Education;Sports;
+StartupNotify=false
