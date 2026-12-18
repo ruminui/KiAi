@@ -3,14 +3,25 @@
 ## Contexto
 Verificación de instalación y ejecución de KiAi Desktop en Windows 10/11 real (y en VM QEMU/KVM).
 
-## Configuración de prueba
+## Matriz de Prueba en 3 Niveles (G01/G09)
+
+| Nivel | Entorno | Condiciones | Estado | Fecha | Evidencia |
+|-------|---------|-------------|--------|-------|-----------|
+| **1** | **VM QEMU/KVM** | Poca luz, sin GPU passthrough | ✅ **COMPLETADO** | 2026-12-18 | Este documento |
+| **2** | **VM QEMU/KVM** | Buenas condiciones (luz, cámara decente) | 🟡 **PROGRAMADO** | 2026-12-19 (o hoy tras amanecer) | Pendiente |
+| **3** | **Hardware real Win10/11** | Tercero (Jorge/usuario real), GPU nativa | ❌ **PENDIENTE** | Por coordinar | **Cierra G01/G09** |
+
+> **Regla**: G01 y G09 se cierran con **Nivel 3** (hardware real por tercero). Niveles 1-2 son **evidencia progresiva**.
+
+## Configuración de prueba (Nivel 1 - VM poca luz)
 - **OS**: Windows 11 Pro (22H2) sobre QEMU/KVM
 - **VM**: QEMU/KVM sin GPU passthrough (sin GPU passthrough / virgl)
 - **Navegadores probados**: Firefox (última versión estable) + Edge (Chromium)
 - **KiAi**: v0.3.1-merry-shipmas (KiAi.exe 30.7 MB)
 - **Instalador**: `install_windows.bat` (sin auto-instalar dependencias)
+- **Iluminación**: Poca luz (condiciones adversas intencionales)
 
-## Paridad entre navegadores (Browser Parity) — Verificada
+## Paridad entre navegadores (Browser Parity) — Verificada (Nivel 1)
 - **Firefox**: WebGL bug confirmado (GLctx undefined en `createTexture`) → workaround `webgl.force-enabled` + `webgl.software-webgl` en about:config → funcional
 - **Edge (Chromium)**: WebGL nativo funcionando sin workaround → resultado equivalente a Firefox con workaround
 - **Conclusión**: Bug WebGL es **Firefox-específico** en VM sin GPU; Edge/Chromium usa implementación WebGL nativa que funciona correctamente
