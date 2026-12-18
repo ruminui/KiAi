@@ -6,11 +6,11 @@ Lista priorizada de lo que más suma a KiAi frente a un jurado. Se trabaja sobre
 
 | # | Mejora | Por qué suma | Estado |
 |---|---|---|---|
-| 1 | Pruebas automáticas en cada PR (GitHub Actions) | Evidencia de calidad visible en el repo | En curso |
-| 2 | Referencia de ejemplo incluida | La demo funciona sin grabar primero una referencia | Pendiente |
-| 3 | Guía de primeros pasos en la pantalla (3 pasos) | El jurado entiende el flujo sin explicación | Pendiente |
-| 4 | Mensajes claros cuando falla la cámara (permiso, sin cámara, en uso) | Robustez en vivo, sin errores técnicos crudos | Pendiente |
-| 5 | README con inicio rápido, capturas y cómo probar | Primera impresión del repositorio | Pendiente |
+| 1 | Pruebas automáticas en cada PR (GitHub Actions) | Evidencia de calidad visible en el repo | Hecho (#14) |
+| 2 | Referencia de ejemplo incluida | La demo funciona sin grabar primero una referencia | Hecho (#15) |
+| 3 | Guía de primeros pasos en la pantalla (3 pasos) | El jurado entiende el flujo sin explicación | Hecho (#15) |
+| 4 | Mensajes claros cuando falla la cámara (permiso, sin cámara, en uso) | Robustez en vivo, sin errores técnicos crudos | Hecho (#15) |
+| 5 | README con inicio rápido, capturas y cómo probar | Primera impresión del repositorio | Hecho (#16) |
 
 ## Prioridad 2: confianza y terminación
 

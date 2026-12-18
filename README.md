@@ -11,6 +11,7 @@
 ![Status](https://img.shields.io/badge/status-experimental-D6AB59?style=flat-square)
 ![Android](https://img.shields.io/badge/Android-in_development-333333?style=flat-square)
 ![Windows](https://img.shields.io/badge/Windows-in_development-333333?style=flat-square)
+[![Web tests](https://github.com/ruminui/KiAi/actions/workflows/web-tests.yml/badge.svg)](https://github.com/ruminui/KiAi/actions/workflows/web-tests.yml)
 
 [Android](https://github.com/ruminui/KiAi/tree/android/coach-v06) · [Windows](https://github.com/ruminui/KiAi/tree/desktop/windows) · [Demo](docs/DEMO.md) · [Project status](docs/PROJECT_STATUS.md) · [Contributing](CONTRIBUTING.md)
 
@@ -21,6 +22,34 @@
 ## Qué es KiAi
 
 KiAi propone convertir una cámara común en una herramienta de práctica guiada de artes marciales. Estima puntos corporales y compara ángulos de movimiento con referencias, para mostrar diferencias de forma comprensible. Es un complemento experimental para la enseñanza humana, no un reemplazo del instructor.
+
+## Probalo en un minuto
+
+<img src="docs/ui/kiai-web-escritorio.png" alt="Pantalla principal de KiAi: guía de tres pasos, cámara y panel de entrenamiento" width="100%" />
+
+La versión web del motor corre en cualquier navegador moderno, sin instalar nada más que un servidor estático. La cámara necesita `localhost` o HTTPS.
+
+```bash
+cd android/v0.2-source/web
+python -m http.server 8000      # o: npx serve .
+```
+
+Abrir <http://localhost:8000>, tocar **Probar con el ejemplo incluido**, **Activar cámara** y **Repetir secuencia**. El modelo de pose se descarga la primera vez (requiere internet).
+
+### Pruebas
+
+```bash
+cd android/v0.2-source/web
+node --test tests/*.test.mjs     # Node 20 o superior
+```
+
+Las pruebas del motor (ángulos, comparación, fases, importación, referencia de ejemplo y mensajes de error) corren en cada pull request con GitHub Actions.
+
+<details><summary>Vista en celular</summary>
+
+<img src="docs/ui/kiai-web-celular.png" alt="KiAi en pantalla de celular" width="320" />
+
+</details>
 
 ## Experiencia propuesta
 
