@@ -40,14 +40,39 @@ jobs:
         env:
           PYTHONUTF8: '1'
         run: python tests/browser_motion.py
-      - name: Build unsigned Windows executables
+      - name: Build and sign Windows executables
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force dist | Out-Null
           go build -trimpath -o dist/KiAi.exe .
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          
+          # Create self-signed certificate for code signing
+          $cert = New-SelfSignedCertificate -DnsName 'KiAi' -CertStoreLocation 'Cert:\CurrentUser\My' -KeyUsage 'DigitalSignature' -KeyAlgorithm RSA -KeyLength 2048 -NotAfter (Get-Date).AddYears(1) -Subject 'CN=KiAi' -TextExtension @('2.5.29.37={text}1.3.6.1.5.5.7.3.3')
+          Write-Host "Certificate created: $($cert.Thumbprint)"
+          
+          # Sign the executable
+          $signtool = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.22621.0\x64\signtool.exe"
+          if (-not (Test-Path $signtool)) {
+            $signtool = "C:\Program Files (x86)\Windows Kits\10\bin\10.0.19041.0\x64\signtool.exe"
+          }
+          if (-not (Test-Path $signtool)) {
+            $signtool = (Get-ChildItem "C:\Program Files (x86)\Windows Kits\10\bin" -Recurse -Filter "signtool.exe" | Select-Object -Last 1).FullName
+          }
+          Write-Host "Using signtool: $signtool"
+          
+          & $signtool sign /fd SHA256 /sha1 $cert.Thumbprint /tr http://timestamp.digicert.com /td SHA256 /d "KiAi Desktop" /du "https://github.com/ruminui/KiAi" dist/KiAi.exe
+          if ($LASTEXITCODE -ne 0) { Write-Error "signtool failed"; exit $LASTEXITCODE }
+          
+          # Verify signature
+          & $signtool verify /pa /v dist/KiAi.exe
+          if ($LASTEXITCODE -ne 0) { Write-Error "Signature verification failed"; exit $LASTEXITCODE }
+          
           Copy-Item dist/KiAi.exe dist/Instalar.exe
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content dist/SHA256SUMS.txt
+          
+          Write-Host "Signed executable created. Note: Self-signed cert will show SmartScreen warning for external users."
+          Write-Host "For production: use OV/EV code signing certificate ($400-600/year)."
       - uses: actions/upload-artifact@v4
         with:
           name: KiAi-Desktop-unsigned
