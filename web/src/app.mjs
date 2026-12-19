@@ -131,6 +131,9 @@ const HEARTBEAT_INTERVAL = 5000; // 5 segundos
 const HEARTBEAT_MAX_FAILURES = 3; // 3 fallos = 15s sin backend
 
 async function heartbeatCheck() {
+  // Defensive: no hacer nada si el documento está oculto (previene comportamiento inesperado en Firefox)
+  if (document.hidden) return;
+  
   try {
     // Intentar alcanzar un endpoint simple del backend (service worker o health check)
     // Usamos fetch con cache: 'no-store' para forzar petición de red

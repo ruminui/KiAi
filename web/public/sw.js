@@ -57,7 +57,15 @@ self.addEventListener('activate', event => {
         keys.filter(key => key !== CACHE_NAME)
           .map(key => caches.delete(key))
       ))
-      .then(() => self.clients.claim())
+      .then(() => {
+        // Defensive: only claim clients not already controlled by this SW
+        return self.clients.matchAll().then(clients => {
+          const uncontrolled = clients.filter(c => c.controller !== self);
+          if (uncontrolled.length > 0) {
+            return self.clients.claim();
+          }
+        });
+      })
   );
 });
 
