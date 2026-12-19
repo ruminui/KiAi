@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 388 388" width="388" height="388">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" style="stop-color:#d8a883;stop-opacity:1" />
+      <stop offset="100%" style="stop-color:#b8923a;stop-opacity:1" />
+    </linearGradient>
+  </defs>
+  <circle cx="192" cy="192" r="192" fill="#0d0d0d"/>
+  <circle cx="192" cy="192" r="378" fill="none" stroke="url(#goldGrad)" stroke-width="8"/>
+  <text x="192" y="220" font-family="system-ui, sans-serif" font-size="96" font-weight="800" fill="#d8a883" text-anchor="middle" dominant-baseline="middle" letter-spacing="-2">KI<span style="fill:#d8a883">A</span>I</text>
+  <text x="192" y="290" font-family="system-ui, sans-serif" font-size="32" font-weight="600" fill="#d8a883" text-anchor="middle" dominant-baseline="middle" letter-spacing="3">COACH</text>
+</svg>
