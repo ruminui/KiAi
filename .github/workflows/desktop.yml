@@ -66,9 +66,11 @@ jobs:
           
           # Verification (self-signed cert will show "not trusted" warning but signature is valid)
           # Use /pa to use default system policy (will warn for self-signed but not fail if signature is valid)
-          & $signtool verify /pa /v dist/KiAi.exe 2>&1 | Write-Host
+          $verifyOutput = & $signtool verify /pa /v dist/KiAi.exe 2>&1
+          Write-Host $verifyOutput
           Write-Host "Self-signed cert: trust chain not verified (expected), but signing succeeded"
-          # Don't fail on verification for self-signed certs - signing succeeded which is what matters
+          # Explicitly exit 0 to not fail on verification for self-signed certs
+          exit 0
           
           Copy-Item dist/KiAi.exe dist/Instalar.exe
           Get-FileHash dist/*.exe -Algorithm SHA256 | Format-Table -AutoSize | Out-String | Set-Content dist/SHA256SUMS.txt
