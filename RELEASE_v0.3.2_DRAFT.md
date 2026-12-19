@@ -8,8 +8,8 @@
 
 ## Assets para Release
 
-### 1. kiai-universal.zip (NUEVO — Multiplataforma)
-**Tamaño:** 84.7 MB (⚠️ >50 MB, avisado)  
+### 1. kiai-universal.zip (NUEVO — Multiplataforma Completo)
+**Tamaño:** 84.7 MB (⚠️ >50 MB, **AVISADO**)  
 **SHA-256:** `89074b96c2fc961eab4e1f3faecea4a5b97b821b095775226e0b0c3d94524131`  
 **Contenido:** Binarios Go para Windows/Linux/macOS (x86_64 + ARM64) + launchers universales
 
@@ -27,6 +27,22 @@
 - `README_UNIVERSAL.md` — instrucciones paso 1 = elegir carpeta SO, ejecutar launcher
 
 ---
+
+### 1b. kiai-universal-lite.zip (NUEVO — Solo x86_64, Conectividad Limitada)
+**Tamaño:** 51.1 MB (⚠️ ~50 MB, límite conectividad)  
+**SHA-256:** `80b605555aaac4594a0b6ab30c1e62a11cedd0fc4c2f5bd9aab73a9bb61b9b12`  
+**Contenido:** Solo arquitecturas x86_64 (Windows, Linux, macOS Intel) — para descargas en redes lentas/limitadas
+
+| Plataforma | Arch | Ruta en ZIP | SHA-256 | Tamaño |
+|------------|------|-------------|---------|--------|
+| Windows | amd64 | `windows/amd64/KiAi.exe` | `392b55fb1e74f5c34397fdba05591bf154ec2299d95430f9b93d2b4266e793dc` | 30.7 MB |
+| Linux | amd64 | `linux/amd64/KiAi` | `c4febca4db3a1f2e78d758630ca4d02f89c704301867d976ae45465cc582c875` | 30.7 MB |
+| macOS | amd64 | `darwin/amd64/KiAi` | `3ad3a11560e4d4b825d3c2559990e8a6c15e47481ce5c2d84a5e571409820a33` | 30.6 MB |
+
+**Launchers en raíz del ZIP:** `kiai.bat`, `kiai.sh` (mismos que universal)  
+**README:** `README_LITE.md` — explica que NO incluye ARM64 (RPi, M1/M2/M3)
+
+> **Uso recomendado:** Zonas con conectividad limitada, usuarios solo x86_64, distribución offline.
 
 ### 2. kiai-web-portable.zip (Actualizado v0.3.2)
 **Tamaño:** 12.2 MB  
@@ -74,7 +90,8 @@
 
 | Asset | SHA-256 | Tamaño |
 |-------|---------|--------|
-| `kiai-universal.zip` | `89074b96c2fc961eab4e1f3faecea4a5b97b821b095775226e0b0c3d94524131` | 84.7 MB |
+| `kiai-universal.zip` | `89074b96c2fc961eab4e1f3faecea4a5b97b821b095775226e0b0c3d94524131` | 84.7 MB ⚠️ |
+| `kiai-universal-lite.zip` | `80b605555aaac4594a0b6ab30c1e62a11cedd0fc4c2f5bd9aab73a9bb61b9b12` | 51.1 MB ⚠️ |
 | `kiai-web-portable.zip` | `bc631274883fcfefd5ee0bd513fd33d3530609545d95a57bc9d59ee669dc18a2` | 12.2 MB |
 | `kiai-linux-portable.tar.gz` | `c15934b5feb38812ee3b8c27459e827af485f4283ca7130ad54913d1bad031c8` | 17.1 MB |
 | `kiai-windows-portable.zip` | `713cac66a87e1358a71444b706ff307bf372d5d050a6b875b41416fee7795737` | 17.1 MB |
