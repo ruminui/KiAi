@@ -7,6 +7,7 @@
   <meta name="description" content="KIAI: asistente experimental de práctica de artes marciales con la cámara.">
   <title>KIAI | Motion Coach</title>
   <link rel="stylesheet" href="./style.css">
+  <link rel="manifest" href="./manifest.json">
 </head>
 <body>
 <main>
@@ -115,5 +116,10 @@
 </main>
 <script type="module" src="./src/app.mjs"></script>
 <script type="module" src="./src/ui.mjs"></script>
+<script>
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./src/sw.js').catch(() => {});
+  }
+</script>
 </body>
 </html>

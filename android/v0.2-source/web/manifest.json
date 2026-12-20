@@ -1,0 +1,11 @@
+{
+  "name": "KIAI",
+  "short_name": "KIAI",
+  "description": "Tu movimiento, tu progreso — IA offline para corregir la guardia en tiempo real",
+  "start_url": "./index.html?standalone=true",
+  "display": "standalone",
+  "background_color": "#0d0d0d",
+  "theme_color": "#d4a843",
+  "orientation": "portrait-primary",
+  "scope": "./"
+}
