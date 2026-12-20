@@ -3,3 +3,64 @@
 Versión de referencia: v0.3. Código fuente, instalador EXE y versión portable pendientes de importar desde el paquete original. No hay instalador publicado en este repositorio todavía.
 
 Antes de publicar: revisar dependencias y licencias; verificar instalación, webcam y ejecución en Windows real.
+
+## Checkpoint 2026-12-12 — importación parcial v0.3
+
+Importados y verificados por hash Git contra el paquete original:
+- `app/engine.js` — 3b461fe79af41f99a5c65dbd521c483d0c0cba33
+- `app/motion.js` — c29cdf9650de3cf2263dc57db42a9db91d2a3c87
+
+59/59 pruebas Node del paquete local original volvieron a pasar en Linux. No equivale a CI remoto ni a prueba real de cámara. Restan importar la interfaz, el servidor Go, las pruebas y el instalador. El ejecutable previo no está firmado ni probado en Windows. La similitud angular no certifica corrección marcial.
+
+## Colaboración con Jorge y sus agentes
+
+- GitHub es la fuente de verdad; revisar main, ramas y PRs antes de cada lote de cambios.
+- Trabajar en desktop/ sobre desktop/windows; acordar contratos compartidos antes de modificarlos.
+- Registrar cada mejora en un commit con pruebas, versión y limitaciones. No sobrescribir cambios concurrentes ni forzar push; no fusionar sin revisión y autorización.
+- No subir credenciales, videos personales, datos biométricos de usuarios ni recursos sin licencia: el repositorio es público.
+
+## Checkpoint 2026-12-12 — v0.3.1 desarrollo
+
+- Restaurados los seis archivos de la app web, el servidor/instalador Go, go.mod, dos suites JS, pruebas Go y prueba DOM con datos sintéticos.
+- Nueva guía de seis ejercicios con instrucciones adaptadas al modo estático o movimiento. No constituye demostración de experto ni referencia marcial validada. Limpieza de ángeles anteriores al cambiar técnica.
+- En Linux: 59/59 pruebas Node, 2/2 pruebas Go, 12/12 comprobaciones DOM Chromium con datos sintéticos; compilación cruzada Windows x64 exitosa. Los seis archivos web, go.mod y tres archivos de pruebas JS/DOM coinciden byte a byte por hash Git con la copia probada. Los archivos Go remotos fueron transcritos con distinto formato y su CI aún debe confirmarse.
+- Workflow Windows: .github/workflows/desktop.yml; comprobar ejecución y artefactos antes de considerar el build remoto válido.
+
+### Construcción local desde desktop/
+
+Requisitos de desarrollo: Go 1.23+ y Node 22. No se requiere Python para ejecutar la app; la prueba DOM opcional usa Python/Playwright y Chromium.
+
+```powershell
+node --test tests/engine.test.js tests/motion.test.js
+go test ./...
+go build -trimpath -o KiAi.exe .
+Copy-Item KiAi.exe Instalar.exe
+```
+
+En Windows: ejecutar KiAi.exe para modo portable, o Instalar.exe para instalación por usuario. Cerrar versiones anteriores si ocupan el puerto 18743. El motor MediaPipe se incluye localmente; cámara y correcciones reales, instalación, firma, validación marcial, referencias demostrativas aprobadas y compatibilidad Android pendientes. No se subieron binarios de la copia local ni se creó release. Los videos no se deben publicar.
+
+## Checkpoint — control de bloqueo de visión
+
+Código: ecce6dce9f57af1bfe50a04592c2a234e5e710fe; regresión: adfeb2875395a7494f84db25b9f4525ca3b0a73a. G03/G04/G09 de los criterios de entrega.
+
+- Si una inferencia demora 1 s, se invalida la medición anterior, se limpia el esqueleto y se cancela voz; a los 8 s de espera se detiene la sesión, se descarta la instancia y se permite reiniciar. Los callbacks de una instancia descartada se ignoran. Inicialización con límite de 25 s, además del límite de descarga del script. No se garantiza recuperación de recursos internos de un motor externo bloqueado.
+- Pruebas locales Linux: 59/59 Node, 2/2 Go, 15/15 comprobaciones Chromium con datos sintéticos (tres nuevas para bloqueo/timeout); compilación cruzada Windows amd64 exitosa. Blobs de app.js y browser_motion.py coinciden con las copias probadas: b8e9cb2b2adefa91c07636b2cced4b20eca8e011 y 76aa6879fd5933f95a82ae43313ae0799f859655. Sin cámara real ni modelo externo en pruebas DOM. CI no ejecuta todavía la suite DOM.
+- PR #1 Android y PR #3 criterios comunes están abiertos; no se fusionaron. El alcance de offline y la numeración 10 vs 12 gates requieren consenso; mantener los criterios existentes hasta acordarlo. No se marca ningún gate bilateral PASS por este cambio.
+
+## Checkpoint — enseñanza visual por fases
+
+Código: 4134e4a461db32a3d473cdfac3d23a5fcefa8476. G02/G08/G09. Seis ejercicios con tres esquemas originales navegables por ejercicio, disponibles sin cámara ni red. Se reinicia la fase al cambiar de técnica; los esquemas no alimentan la puntuación. Son ayudas gráficas no anatómicas, no ejemplos de instructor validados ni referencias numéricas. La versión visible sigue siendo v0.3.1 de desarrollo.
+
+Pruebas locales Linux del 12/12/2026: 59/59 Node, 2/2 Go, 17/17 comprobaciones DOM Chromium con datos sintéticos, compilación cruzada Windows amd64 exitosa. Los cuatro archivos cambiados coinciden byte a byte con los probados (app/index.html: 0a7734d70fe56b4dcd1b7e7ce244815b4ca97e64; app/style.css: 90a7a8c10ed4166851f27dfc47c61b2f4680f132; app/app.js: 482d2515ba846455654d719539913e043d684fde; tests/browser_motion.py: 84a9310bf239b91494b0a334dffd81fb27bdaeb0). La copia Go local conserva diferencias de formato frente al servidor remoto; no afirmar igualdad de binarios. CI anterior exitoso: https://github.com/ruminui/KiAi/actions/runs/48993895885. CI del nuevo cambio pendiente de confirmar. PR #1 y #3 abiertos. Pendientes: demostraciones de instructor autorizadas, validación real de cámara/instalación, alcance offline consensuado e integración Android. Sin nuevos gates completos.
+
+## Checkpoint — devolución articular explicable
+
+Código y pruebas: fc214e9dce14cc8025575044ea0339aae540bf9c. G03/G04/G05/G09. Se muestran ángulo actual, referencia y diferencia angular con signo en modo estático; no son órdenes biomecánicas. La cobertura cuenta solo articulaciones exigidas por el ejercicio. Si falta una, se ocultan las diferencias y se identifica qué no es visible. En modo movimiento solo se muestran ángulos actuales hasta evaluar el ciclo. Se limpian mediciones al cambiar de técnica, se espera un fotograma nuevo tras calibrar y se reinician los contadores al terminar sesión.
+
+Pruebas locales Linux: 64/64 Node (+5), 2/2 Go, 20/20 comprobaciones Chromium sintéticas (+3), compilación cruzada Windows amd64 exitosa. Los seis blobs cambiados coinciden con los probados; SHA256 del EXE local no publicado: 1d28796721c072105871a3fa75b15963fc23a9988b1d4c26c63c0759530ce111. No equivale a ejecutar en Windows ni a validar precisión marcial. CI anterior exitoso: https://github.com/ruminui/KiAi/actions/runs/48995983602. CI del nuevo cambio pendiente de confirmación. PR #1 y #3 siguen abiertos; no se modificaron otras ramas. Sin nuevos gates de aceptación bilateral cerrados.
+
+## Checkpoint — control de privacidad e historial
+
+Código: a9fdc562041e4df894ca29e909de19470f2c051d; CI: 44e847c83ddd86d0c000c94479bce872266b7e9f. G06/G07/G09. Borrado explícito y separado de historial de posturas y movimientos, con confirmación, cierre de sesión activa y conservación de referencias. Si falla la escritura, se conserva la copia disponible; una sesión no persistida permanece exportable en memoria mientras la app siga abierta. No se eliminó ningún dato real durante el desarrollo. El borrado lógico del almacenamiento de la app no garantiza eliminación forense ni de exportaciones previas.
+
+Evidencia local Linux: 64/64 Node, 2/2 Go (sin caché), 24/24 comprobaciones DOM Chromium con almacenamiento y datos sintéticos (4 nuevas), compilación cruzada Windows amd64 exitosa. Los cuatro archivos cambiados coinciden con los probados por hash Git. CI anterior exitoso: https://github.com/ruminui/KiAi/actions/runs/48996599267. La nueva CI incluye Playwright 1.57.0 y Chromium como requisito de compilación Windows; resultado remoto pendiente. No es prueba de cámara física. Permanecen pendientes validación con instructor, instalación/uso real, offline del modelo, aceptación Android y acuerdo de alcance con Jorge. Sin nuevos gates bilaterales cerrados.
