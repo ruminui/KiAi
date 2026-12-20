@@ -17,3 +17,11 @@
 - Mantener versiones históricas identificadas. No sustituirlas con código de otra versión.
 - Preferir ramas `android/...`, `desktop/...` y `docs/...` para cambios nuevos; integrar mediante revisión sin sobrescribir trabajo paralelo.
 - No añadir material de otros proyectos ni datos privados.
+
+## Plantillas y presentación
+
+- `.github/ISSUE_TEMPLATE/`: errores y mejoras.
+- `.github/PULL_REQUEST_TEMPLATE.md`: revisión con evidencia.
+- `docs/branding/`: portada vectorial e identidad provisional.
+- `SECURITY.md`, `docs/PRIVACY.md`: seguridad y privacidad.
+- `CHANGELOG.md`, `docs/RELEASE_CHECKLIST.md`: historial y criterios de publicación.

@@ -21,3 +21,10 @@ Corte: 12 de diciembre de 2026. Este documento distingue archivos publicados de 
 - No incluir claves privadas, registros de usuarios ni grabaciones personales.
 
 Una demo experimental no constituye certificación de precisión deportiva.
+
+## Ramas detectadas en GitHub — 12/12/2026
+
+- [Android coach v06](https://github.com/ruminui/KiAi/tree/android/coach-v06) y [dev/chatgpt-android](https://github.com/ruminui/KiAi/tree/dev/chatgpt-android): ramas existentes; contenido completo, build y APK no auditados en este frente.
+- [Windows](https://github.com/ruminui/KiAi/tree/desktop/windows): su README informa importación de v0.3.1, pruebas Node/Go/DOM y compilación cruzada; resultados informados por la rama, no reproducidos en esta revisión documental. Pendiente verificar CI, firma y ejecución Windows real.
+
+No se infiere integración en main por la existencia de una rama.
