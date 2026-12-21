@@ -1,12 +1,5 @@
-# Equipo y colaboración
+# Team / Equipo
 
-KiAi es un proyecto de hackathon de Luciano y Jorge. Los colaboradores y sus herramientas de IA pueden trabajar en paralelo con revisión humana.
+KiAi is a hackathon project by Luciano and Jorge, combining guided movement practice, accessible interaction and experimental pose-based feedback.
 
-## Organización propuesta
-
-- Android: desarrollo y prueba del APK.
-- Windows: desarrollo y prueba del paquete de escritorio.
-- Presentación: documentación, materiales para el jurado y organización.
-- Integración: revisión conjunta de conflictos, contratos, pruebas y releases.
-
-No se asignan permisos adicionales ni roles de propiedad mediante este documento. No se publica información personal de colaboradores. Las decisiones de licencia, distribución y presentación final se acuerdan entre los titulares.
+This public page acknowledges the project authors. It does not assign ownership, permissions or third-party distribution rights. Attribution and future distribution remain subject to agreement between the rights holders.

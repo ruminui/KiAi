@@ -1,3 +1,10 @@
-# Contribuir a KiAi
+# Contributing / Contribuir
 
-Crear una rama por cambio y enviar una pull request con descripción, pruebas y limitaciones. Mantener Android y escritorio en sus respectivos directorios. No incorporar código sin derecho a redistribuirlo, credenciales, claves de firma, imágenes personales ni material de otros proyectos. La licencia del proyecto está pendiente de acuerdo entre titulares.
+Bug reports, usability feedback, translations and focused fixes are welcome.
+
+- Include the affected version and platform, the expected result, actual result and minimal reproduction steps.
+- Submit focused pull requests with relevant tests and known limitations. Preserve compatibility with existing platforms.
+- Use synthetic or authorized test data. Do not include credentials, private recordings, identifiable body data, internal work material or assets without redistribution rights.
+- Keep technical claims proportionate to evidence. Do not describe experimental guidance as certified coaching or medical assessment.
+
+La licencia de distribución del proyecto está pendiente de acuerdo entre titulares. Antes de aportar material de terceros, verificar sus condiciones.

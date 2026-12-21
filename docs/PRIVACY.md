@@ -1,9 +1,7 @@
-# Privacidad y uso responsable
+# Privacy / Privacidad
 
-KiAi trabaja con una cámara y estimaciones de puntos corporales. Cada plataforma debe documentar qué procesa, guarda y transmite, y comprobarlo antes de publicar. No asumir que todas las versiones son offline.
+KiAi V5's Quick Start guide does not request an account or camera. The guide's language and practice preferences are stored locally in the browser as implemented. A same-tab language change transfers transient practice state and feedback draft; the camera and timer do not resume automatically. The voluntary receipt is local and only shared if the visitor chooses to copy it.
 
-El código histórico Android v0.2 describe comparación local de ángulos, sin guardar video en su flujo de práctica. Su demo web descarga dependencias y modelo de terceros; el APK previsto empaqueta esos recursos. Esto no prueba el comportamiento de otras ramas ni una compilación real.
+Other supported web exercises may request camera access. Dependencies, static hosting and model requests may require network access; this guide does not claim complete offline operation, no hosting logs or comprehensive security certification.
 
-Para pruebas y demostraciones: usar datos sintéticos o personas que hayan autorizado la captura; evitar rostros y otros identificadores cuando no sean necesarios. No subir grabaciones privadas ni referencias de usuarios al repositorio público. Eliminar datos de prueba cuando ya no sean necesarios. Informar limitaciones y permisos de cámara.
-
-Este documento es una guía de desarrollo, no una política legal de una app publicada.
+No subir grabaciones privadas, datos corporales identificables, claves o referencias de usuarios al repositorio público. Usar ejemplos sintéticos o datos con autorización. El prototipo no diagnostica lesiones ni certifica técnica deportiva.

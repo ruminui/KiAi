@@ -12,12 +12,9 @@ Importados y verificados por hash Git contra el paquete original:
 
 59/59 pruebas Node del paquete local original volvieron a pasar en Linux. No equivale a CI remoto ni a prueba real de cámara. Restan importar la interfaz, el servidor Go, las pruebas y el instalador. El ejecutable previo no está firmado ni probado en Windows. La similitud angular no certifica corrección marcial.
 
-## Colaboración con Jorge y sus agentes
+## Contributing
 
-- GitHub es la fuente de verdad; revisar main, ramas y PRs antes de cada lote de cambios.
-- Trabajar en desktop/ sobre desktop/windows; acordar contratos compartidos antes de modificarlos.
-- Registrar cada mejora en un commit con pruebas, versión y limitaciones. No sobrescribir cambios concurrentes ni forzar push; no fusionar sin revisión y autorización.
-- No subir credenciales, videos personales, datos biométricos de usuarios ni recursos sin licencia: el repositorio es público.
+See [CONTRIBUTING.md](../CONTRIBUTING.md) and [SECURITY.md](../SECURITY.md) for public contribution and reporting guidance.
 
 ## Checkpoint 2026-12-12 — v0.3.1 desarrollo
 
